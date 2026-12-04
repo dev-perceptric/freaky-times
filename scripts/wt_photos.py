@@ -41,6 +41,10 @@ API = f'https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/r2/buckets/{BUCK
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTS = os.path.join(REPO, 'lib', 'wt-products.json')
 MANIFEST = os.path.join(REPO, 'lib', 'wt-photos.json')
+# R2 keys that also have the full-size JPEG (needed for each product's first photo).
+ORIGINALS = os.path.join(REPO, 'lib', 'wt-photo-originals.json')
+ORIG_LOCK = threading.Lock()
+HAVE_ORIGINAL = set()
 
 # Cloudflare API limit: 1,200 calls per 5 minutes for the whole token. Stay a little under it.
 LIMIT, WINDOW = 1150, 300
@@ -102,6 +106,21 @@ def sized_key(key, w):
     return f"w/{re.sub(r'\.[A-Za-z]+$', '', key)}-{w}.webp"
 
 
+def upload_original(key, im):
+    buf = io.BytesIO()
+    im.convert('RGB').save(buf, 'JPEG', quality=85)
+    put(key, buf.getvalue(), 'image/jpeg')
+    with ORIG_LOCK:
+        HAVE_ORIGINAL.add(key)
+
+
+def original_only(sku, url):
+    """For a photo already on R2 that became a product's first photo: add its full-size JPEG."""
+    key = key_for(sku, url)
+    upload_original(key, ImageOps.exif_transpose(Image.open(io.BytesIO(request(url, timeout=60)))))
+    return f'{IMG}/{key}'
+
+
 def process(sku, url, first):
     key = key_for(sku, url)
     original = request(url, timeout=60)
@@ -117,9 +136,7 @@ def process(sku, url, first):
         put(sized_key(key, w), buf.getvalue(), 'image/webp')
     if first:
         # The original, as a JPEG, for social previews and the Google feed.
-        buf = io.BytesIO()
-        im.convert('RGB').save(buf, 'JPEG', quality=85)
-        put(key, buf.getvalue(), 'image/jpeg')
+        upload_original(key, im)
     return f'{IMG}/{key}'
 
 
@@ -131,6 +148,9 @@ def load_manifest():
 
 
 def save(products, done):
+    with ORIG_LOCK, open(ORIGINALS + '.tmp', 'w') as f:
+        json.dump(sorted(HAVE_ORIGINAL), f, separators=(',', ':'))
+    os.replace(ORIGINALS + '.tmp', ORIGINALS)
     tmp = MANIFEST + '.tmp'
     with open(tmp, 'w') as f:
         json.dump(done, f, separators=(',', ':'))
@@ -150,7 +170,37 @@ def main():
     limit, max_index, workers = arg('--limit', None), arg('--max-index', 1), arg('--workers', 8)
     products = json.load(open(PRODUCTS))
     done = load_manifest()
+    try:
+        HAVE_ORIGINAL.update(json.load(open(ORIGINALS)))
+    except FileNotFoundError:
+        pass
     save(products, done)  # point the catalog at anything finished earlier
+
+    # First photos already on R2 but without their full-size JPEG (photo order changed): check, then add it.
+    wt_url = {v: k for k, v in done.items()}
+    check = [p for p in products if p.get('photos') and p['photos'][0]['src'].startswith(IMG)
+             and p['photos'][0]['src'][len(IMG) + 1:] not in HAVE_ORIGINAL]
+
+    def exists(p):
+        try:
+            request(p['photos'][0]['src'], method='HEAD', timeout=30)
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+    with ThreadPoolExecutor(32) as ex:
+        found = list(ex.map(exists, check))
+    missing = []
+    for p, ok in zip(check, found):
+        key = p['photos'][0]['src'][len(IMG) + 1:]
+        if ok:
+            HAVE_ORIGINAL.add(key)
+        elif p['photos'][0]['src'] in wt_url:
+            missing.append((p['wt']['sku'], wt_url[p['photos'][0]['src']]))
+    if missing:
+        print(f'adding the full-size JPEG for {len(missing)} first photos', flush=True)
+        with ThreadPoolExecutor(workers) as ex:
+            list(ex.map(lambda t: original_only(*t), missing))
+    save(products, done)
 
     todo = []
     for i in range(max_index + 1):

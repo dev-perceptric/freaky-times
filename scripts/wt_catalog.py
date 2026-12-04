@@ -26,6 +26,9 @@ import os
 import re
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+from PIL import ImageFile
 
 FEEDS = 'https://downloads.williams-trading.com/export/williams'
 FILES = ['products_categories.csv', 'product_images.csv', 'categories.csv', 'vendors.csv']
@@ -86,7 +89,15 @@ def fetch(name: str, cached: bool) -> str:
         with urllib.request.urlopen(req, timeout=600) as r, open(path, 'wb') as f:
             f.write(r.read())
     with open(path, 'rb') as f:
-        return f.read().decode('latin-1')
+        raw = f.read()
+    # The feeds are UTF-8 with a few Windows-1252 lines mixed in: decode line by line so "customer’s" stays readable.
+    out = []
+    for line in raw.split(b'\n'):
+        try:
+            out.append(line.decode('utf-8'))
+        except UnicodeDecodeError:
+            out.append(line.decode('cp1252', errors='replace'))
+    return '\n'.join(out)
 
 
 def rows(text: str):
@@ -109,7 +120,7 @@ def mostly_upper(s: str) -> bool:
 
 
 def nice_name(raw: str) -> str:
-    s = html.unescape(raw).strip()
+    s = fix_mojibake(html.unescape(raw)).strip()
     s = re.sub(r'^\((D|WD|DC|S|N)\)\s*', '', s)       # (D) discontinued, (WD) etc.
     s = re.sub(r'\s+', ' ', s)
     if not mostly_upper(s):                            # already mixed case
@@ -130,8 +141,20 @@ def nice_name(raw: str) -> str:
     return ' '.join(out)
 
 
+def fix_mojibake(s: str) -> str:
+    """Repairs text that was turned into "customerâ€™s" somewhere along the way."""
+    s = s.replace('â€\ufffd', '”').replace('Â\xa0', ' ')
+
+    def fix(m):
+        try:
+            return m.group(0).encode('cp1252').decode('utf-8')
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            return m.group(0)
+    return re.sub('[\u00c2-\u00f4][\u0080-\u00bf\u0152-\u2122]{1,3}', fix, s)
+
+
 def clean_text(s: str) -> str:
-    s = html.unescape(s or '')
+    s = fix_mojibake(html.unescape(s or ''))
     s = re.sub(r'<br\s*/?>', '\n', s, flags=re.I)
     s = re.sub(r'<[^>]+>', ' ', s)
     s = s.replace('\r', '')
@@ -210,6 +233,47 @@ def merge_sizes(products):
     return out
 
 
+PHOTO_SIZES = os.path.join(ROOT, 'lib', 'wt-photo-sizes.json')
+
+
+def photo_size(url):
+    """(width, height) of a photo, reading only its first bytes when possible."""
+    for limit in (65535, None):
+        try:
+            headers = {'User-Agent': 'catalog-sync'}
+            if limit:
+                headers['Range'] = f'bytes=0-{limit}'
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
+                data = r.read()
+            parser = ImageFile.Parser()
+            parser.feed(data)
+            if parser.image:
+                return list(parser.image.size)
+        except Exception:  # noqa: BLE001
+            pass
+    return [0, 0]
+
+
+def sharpest_first(images):
+    """Sorts each product's photos so the biggest (sharpest) one leads. Sizes are remembered in lib/wt-photo-sizes.json."""
+    try:
+        with open(PHOTO_SIZES) as f:
+            sizes = json.load(f)
+    except FileNotFoundError:
+        sizes = {}
+    todo = [u for urls in images.values() for u in urls if u not in sizes]
+    if todo:
+        print(f'measuring {len(todo)} photos...', file=sys.stderr)
+        with ThreadPoolExecutor(48) as ex:
+            for u, size in zip(todo, ex.map(photo_size, todo)):
+                sizes[u] = size
+        with open(PHOTO_SIZES, 'w') as f:
+            json.dump(sizes, f, separators=(',', ':'))
+    for sku, urls in images.items():
+        # Biggest first; keep the feed's order between photos of about the same size.
+        images[sku] = sorted(urls, key=lambda u: -(min(sizes.get(u, [0, 0])) // 100))
+
+
 def main():
     cached = '--cached' in sys.argv
     data = {n: fetch(n, cached) for n in FILES}
@@ -242,6 +306,8 @@ def main():
             images.setdefault(r[0].strip(), [])
             if url not in images[r[0].strip()]:
                 images[r[0].strip()].append(url)
+
+    sharpest_first(images)
 
     line_by_top = {t: (lid, label, blurb) for t, lid, label, blurb in LINES}
     top_order = ASSIGN_FIRST + [t for t, *_ in LINES if t not in ASSIGN_FIRST]
