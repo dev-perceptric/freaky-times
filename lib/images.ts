@@ -26,7 +26,9 @@ export function shotsFor(p: Product, color?: string): Shot[] {
     // CJ products: color-matched photos first, then the ones that fit every color.
     const shots = p.photos.map((s) => ({ src: s.src, color: s.color, style: 'Product', option: '' }));
     const forColor = color ? shots.filter((s) => s.color === color) : [];
-    return [...forColor, ...shots.filter((s) => s.color === '*' || (!color && s.color !== '*'))];
+    const picked = [...forColor, ...shots.filter((s) => s.color === '*' || (!color && s.color !== '*'))];
+    // Some photos were taken out (Chinese text), so a color can be left without any: show the rest then.
+    return picked.length ? picked : shots;
   }
   const all = [...(MOCKUPS[p.slug] ?? [])].sort((a, b) => rank(a) - rank(b));
   const model = all.filter((s) => s.color === '*');

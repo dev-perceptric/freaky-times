@@ -243,15 +243,6 @@
   "blurb": "Character work never looked this good."
  },
  {
-  "id": "1005013026115432",
-  "category": "costumes",
-  "name": "Mesh Secretary Costume",
-  "depts": [
-   "women"
-  ],
-  "blurb": "Character work never looked this good."
- },
- {
   "id": "1005012896011246",
   "category": "costumes",
   "name": "Bow Secretary Costume",
@@ -448,15 +439,6 @@
    "women"
   ],
   "blurb": "Who are you tonight?"
- },
- {
-  "id": "1005013035303617",
-  "category": "costumes",
-  "name": "Sheer Maid Costume",
-  "depts": [
-   "women"
-  ],
-  "blurb": "Play the part."
  },
  {
   "id": "1005013088044419",
@@ -1431,15 +1413,6 @@
   "blurb": "Halloween is a state of mind."
  },
  {
-  "id": "1005012982807997",
-  "category": "costumes",
-  "name": "Lace Secretary Costume No. 997",
-  "depts": [
-   "women"
-  ],
-  "blurb": "Play the part."
- },
- {
   "id": "1005009706657559",
   "category": "costumes",
   "name": "Floral Pink Secretary Costume",
@@ -1944,15 +1917,6 @@
   "blurb": "Character work never looked this good."
  },
  {
-  "id": "1005005701888427",
-  "category": "costumes",
-  "name": "Black Secretary Costume",
-  "depts": [
-   "women"
-  ],
-  "blurb": "Who are you tonight?"
- },
- {
   "id": "1005013444988509",
   "category": "costumes",
   "name": "Red Lace Secretary Costume",
@@ -2082,15 +2046,6 @@
   "id": "1005012214195710",
   "category": "costumes",
   "name": "Secretary Costume No. 710",
-  "depts": [
-   "women"
-  ],
-  "blurb": "Halloween is a state of mind."
- },
- {
-  "id": "1005012430185516",
-  "category": "costumes",
-  "name": "Mesh Halter Secretary Costume",
   "depts": [
    "women"
   ],
@@ -2362,14 +2317,6 @@
   "id": "1005013495965116",
   "category": "costumes",
   "name": "Police Costume 2",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "1005012529553137",
-  "category": "costumes",
-  "name": "Kitty Costume",
   "depts": [
    "women"
   ]
@@ -2703,14 +2650,6 @@
   ]
  },
  {
-  "id": "1005003152691505",
-  "category": "costumes",
-  "name": "Lace Maid Costume 7",
-  "depts": [
-   "women"
-  ]
- },
- {
   "id": "1005009498761253",
   "category": "costumes",
   "name": "Lace Sheer Kawaii Bunny Costume",
@@ -2895,14 +2834,6 @@
   ]
  },
  {
-  "id": "3256813482832740",
-  "category": "costumes",
-  "name": "Maid Costume 7",
-  "depts": [
-   "women"
-  ]
- },
- {
   "id": "3256813482557173",
   "category": "costumes",
   "name": "Lace Sheer Secretary Costume 5",
@@ -3007,65 +2938,9 @@
   ]
  },
  {
-  "id": "3256812304323650",
-  "category": "costumes",
-  "name": "Lace Secretary Costume 4",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "3256812890982119",
-  "category": "costumes",
-  "name": "Open Crotch Maid Costume",
-  "depts": [
-   "women"
-  ]
- },
- {
   "id": "3256813422861235",
   "category": "costumes",
   "name": "Kawaii Maid Costume",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "3256812833265348",
-  "category": "costumes",
-  "name": "Lace Sheer Backless Maid Costume",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "3256811970922148",
-  "category": "costumes",
-  "name": "Mesh Backless Secretary Costume 2",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "3256808381841689",
-  "category": "costumes",
-  "name": "Black Secretary Costume 2",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "3256812633913964",
-  "category": "costumes",
-  "name": "Maid Costume",
-  "depts": [
-   "women"
-  ]
- },
- {
-  "id": "3256811957507092",
-  "category": "costumes",
-  "name": "Maid Costume 5",
   "depts": [
    "women"
   ]
