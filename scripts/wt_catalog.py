@@ -281,6 +281,16 @@ def main():
             'wt': {'sku': sku, 'cost': cost, 'stock': stock, 'brand': brand, 'barcode': (r.get('barcode') or '').strip()},
         })
 
+    # Photos already copied to R2 by scripts/wt_photos.py keep their R2 address.
+    try:
+        with open(os.path.join(ROOT, 'lib', 'wt-photos.json')) as f:
+            on_r2 = json.load(f)
+    except FileNotFoundError:
+        on_r2 = {}
+    for p in products:
+        for ph in p['photos']:
+            ph['src'] = on_r2.get(ph['src'], ph['src'])
+
     lines_out = []
     for t, lid, label, blurb in LINES:
         cs = sorted((d for d in cat_defs.values() if d['line'] == lid), key=lambda d: (d['id'].endswith('--more'), -d['count']))
