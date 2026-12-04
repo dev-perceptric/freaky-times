@@ -154,6 +154,62 @@ def first_sentence(s: str) -> str:
     return (m.group(1) if m else s[:160]).strip()
 
 
+# Size at the end of a product name ("Halter Teddy Periwinkle L/xl") -> the label shoppers see.
+SIZE_LABELS = [
+    (r'o/?s|one size', 'One Size'), (r'q/?s|osq|os/?q|queen|plus', 'Queen'),
+    (r'2xl/3xl|2x/3x', '2XL/3XL'), (r'1x/2x', '1X/2X'), (r'3x/4x', '3X/4X'), (r'xl/2xl|xl/xxl|xl/2x', 'XL/2XL'),
+    (r's/m|sm', 'S/M'), (r'm/l|ml', 'M/L'), (r'l/xl|lxl|l/x', 'L/XL'),
+    (r'xs', 'XS'), (r'small|s', 'S'), (r'medium|m', 'M'), (r'large|l', 'L'), (r'xl', 'XL'),
+    (r'2xl|xxl|2x', '2XL'), (r'3xl|3x', '3XL'), (r'4xl|4x', '4XL'),
+]
+SIZE_ORDER = ['XS', 'S', 'S/M', 'M', 'M/L', 'L', 'L/XL', 'XL', 'XL/2XL', '1X/2X', '2XL', '2XL/3XL', '3XL', '3X/4X', '4XL', 'One Size', 'Queen']
+SIZE_AT_END = re.compile(r'^(.*?)[\s,-]+(' + '|'.join(f'(?:{a})' for a, _ in SIZE_LABELS) + r')\s*$', re.I)
+
+
+def split_size(name):
+    """("Halter Teddy Periwinkle", "L/XL") or (name, None)."""
+    m = SIZE_AT_END.match(name)
+    if not m:
+        return name, None
+    word = m.group(2).lower()
+    for pattern, label in SIZE_LABELS:
+        if re.fullmatch(pattern, word):
+            return m.group(1).strip(' -,'), label
+    return name, None
+
+
+def merge_sizes(products):
+    """One product per item, with a size picker, where Williams Trading lists each size as its own SKU."""
+    groups = {}
+    for p in products:
+        base, size = split_size(p['name'])
+        key = (p['line'], p['wt']['brand'], base.lower(), bool(size))
+        groups.setdefault(key, []).append((size, p))
+    out, merged = [], 0
+    for (_, _, _, sized), items in groups.items():
+        sizes = [s for s, _ in items]
+        if not sized or len(items) < 2 or len(set(sizes)) < len(sizes):
+            out.extend(p for _, p in items)
+            continue
+        items.sort(key=lambda t: SIZE_ORDER.index(t[0]) if t[0] in SIZE_ORDER else 99)
+        first = items[0][1]
+        base = split_size(first['name'])[0]
+        product = dict(first)
+        product['name'] = base
+        product['slug'] = f"{slugify(base)[:70].strip('-')}-{slugify(first['wt']['sku'])}"
+        product['oldSlugs'] = [p['slug'] for _, p in items if p['slug'] != product['slug']]
+        product['sizes'] = [s for s, _ in items]
+        product['price'] = max(p['price'] for _, p in items)
+        product['details'] = [d for d in first['details'] if not d.startswith('Item ')] + \
+            [f"Item {', '.join(p['wt']['sku'] for _, p in items)}"]
+        product['wt'] = dict(first['wt'], stock=sum(p['wt']['stock'] for _, p in items), variants=[
+            {'size': s, 'sku': p['wt']['sku'], 'stock': p['wt']['stock'], 'cost': p['wt']['cost'], 'slug': p['slug']} for s, p in items])
+        out.append(product)
+        merged += len(items) - 1
+    print(f'merged sizes: {merged} listings folded into other products', file=sys.stderr)
+    return out
+
+
 def main():
     cached = '--cached' in sys.argv
     data = {n: fetch(n, cached) for n in FILES}
@@ -280,6 +336,8 @@ def main():
             'tags': [slugify(brand)] if brand else [],
             'wt': {'sku': sku, 'cost': cost, 'stock': stock, 'brand': brand, 'barcode': (r.get('barcode') or '').strip()},
         })
+
+    products = merge_sizes(products)
 
     # Photos already copied to R2 by scripts/wt_photos.py keep their R2 address.
     try:

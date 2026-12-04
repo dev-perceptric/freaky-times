@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { aeVariant, cjVariant, getProduct, inStock } from '@/lib/products';
+import { aeVariant, cjVariant, getProduct, inStock, wtVariant } from '@/lib/products';
 import { isOversized, sizeLabel } from '@/lib/sizing';
 
 interface Line { slug: string; color: string; size: string; qty: number }
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       body.append(`line_items[${n}][price_data][product_data][metadata][cj_vid]`, cjVariant(p!, i.color, i.size)!.vid);
     } else if (p!.wt) {
       body.append(`line_items[${n}][price_data][product_data][metadata][supplier]`, 'williams-trading');
-      body.append(`line_items[${n}][price_data][product_data][metadata][wt_sku]`, p!.wt.sku);
+      body.append(`line_items[${n}][price_data][product_data][metadata][wt_sku]`, wtVariant(p!, i.size)!.sku);
     } else if (p!.ae) {
       body.append(`line_items[${n}][price_data][product_data][metadata][supplier]`, 'aliexpress');
       body.append(`line_items[${n}][price_data][product_data][metadata][ae_sku]`, aeVariant(p!, i.color, i.size)!.skuId);

@@ -41,7 +41,7 @@ function recipientFrom(s: CheckoutSession): Recipient {
   };
 }
 
-type Line = { product: Product; color: string; size: string; quantity: number; unitCents: number | null };
+type Line = { product: Product; slug: string; color: string; size: string; quantity: number; unitCents: number | null };
 
 /** Sends the Printful part of an order. Safe to run twice for the same session. */
 async function sendPrintful(session: CheckoutSession, lines: Line[]) {
@@ -129,7 +129,7 @@ async function sendWtPart(session: CheckoutSession, lines: Line[]) {
   return sendWt(`${externalIdFor(session.id)}-WT`, {
     name: r.name, address1: r.address1, address2: r.address2, city: r.city, state: ship?.address?.state ?? undefined,
     zip: r.zip, country: r.country_code, email: r.email, phone: r.phone,
-  }, lines.map((l) => ({ product: l.product, quantity: l.quantity, unitCents: l.unitCents })));
+  }, lines.map((l) => ({ product: l.product, size: l.size, slug: l.slug, quantity: l.quantity, unitCents: l.unitCents })));
 }
 
 /** Turns one paid Stripe Checkout session into Williams Trading, Printful, CJ and AliExpress orders. Safe to run twice. */
@@ -148,7 +148,7 @@ async function fulfil(sessionId: string) {
       console.warn(`stripe-webhook: ${sessionId} has an item not in the catalog`, meta.slug);
       continue;
     }
-    const line = { product, color: meta.color ?? '', size: meta.size ?? '', quantity: li.quantity ?? 1, unitCents: li.price?.unit_amount ?? null };
+    const line = { product, slug: meta.slug ?? '', color: meta.color ?? '', size: meta.size ?? '', quantity: li.quantity ?? 1, unitCents: li.price?.unit_amount ?? null };
     if (product.wt) wtLines.push(line);
     else if (product.cj) cjLines.push(line);
     else if (product.ae) aeLines.push(line);

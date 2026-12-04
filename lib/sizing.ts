@@ -17,7 +17,8 @@ export const normSize = (s: string) => {
   return ({ XXL: '2XL', XXXL: '3XL', XXXXL: '4XL' } as Record<string, string>)[t] ?? t;
 };
 
-export const isOversized = (p: { category: string; attrs?: { cut?: string[] } }) => !!p.attrs?.cut?.includes('oversized');
+// Williams Trading sizes are already US sizes, so they keep their letter too.
+export const isOversized = (p: { category: string; attrs?: { cut?: string[] }; wt?: unknown }) => !!p.wt || !!p.attrs?.cut?.includes('oversized');
 
 /** US letter size for a seller letter size, or null for sizes that aren't letters. */
 export function usSize(size: string, oversized: boolean): string | null {

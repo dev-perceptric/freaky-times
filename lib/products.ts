@@ -53,6 +53,17 @@ export interface WtInfo {
   stock: number;
   brand: string;
   barcode: string;
+  /** Set when Williams Trading sells each size as its own SKU. One entry per size in `sizes`. */
+  variants?: WtVariant[];
+}
+
+export interface WtVariant {
+  size: string;
+  sku: string;
+  stock: number;
+  cost: number;
+  /** The size's old web address, from before sizes were merged. */
+  slug: string;
 }
 
 export interface Product {
@@ -127,5 +138,5 @@ export function findAnyProduct(slug: string) {
   return ANY_BY_SLUG.get(slug);
 }
 
-export { cjVariant, aeVariant, inStock } from './stock';
+export { cjVariant, aeVariant, wtVariant, inStock } from './stock';
 export { formatPrice } from './money';
