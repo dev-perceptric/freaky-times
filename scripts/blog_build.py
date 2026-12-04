@@ -48,6 +48,8 @@ def clean(body, slugs, hero):
             continue
         out.append(line)
     b = '\n'.join(out)
+    # Markdown needs a blank line before a list that follows a line of text ("**How to do it:**" then "1. ...")
+    b = re.sub(r'(?m)^((?![ \t]*(?:\d+\.|[-*+])\s)[^\n]*\S[^\n]*)\n(?=(?:\d+\.|[-*+])\s)', r'\1\n\n', b)
     # sentences that point at the removed poll
     b = re.sub(r'[^.!?\n]*\]\(#reader-poll\)[^.!?\n]*[.!?]?', '', b)
     b = re.sub(r'\[\[GEAR BOX:\s*(.*?)\]\]', lambda m: '\n<div class="blog-gear"><p class="blog-gear-title">Gear for this</p><ul>'
@@ -77,7 +79,74 @@ def clean(body, slugs, hero):
     if fm:
         for q, a in re.findall(r'<h3[^>]*>(.*?)</h3>\s*(.*?)(?=<h3|$)', fm.group(1), re.S):
             faq.append({'q': html.unescape(re.sub('<[^>]+>', '', q)).strip(), 'a': html.unescape(re.sub('<[^>]+>', '', a)).strip()})
+    h = dress(h)
     return h, faq
+
+
+def dress(h):
+    """Give the plain Markdown HTML its magazine look: figures, position cards, tips, step lists and an FAQ accordion."""
+    # images become framed figures
+    h = re.sub(r'<p>\s*(<img [^>]*>)\s*</p>', r'<figure class="blog-fig">\1</figure>', h)
+    # gear lists link to the shop search
+    h = re.sub(r'(<div class="blog-gear">.*?</div>)', lambda m: re.sub(
+        r'<li>([^<]+)</li>', lambda li: f'<li><a href="/search?q={html.escape(html.unescape(li.group(1)).lower())}">{li.group(1)}</a></li>', m.group(1)), h, flags=re.S)
+    # "Her on top: a · b · c" jump rows -> chip rows
+    def chips(m):
+        label, links = m.group(1).rstrip(':'), re.findall(r'<a [^>]*>.*?</a>', m.group(2))
+        return f'<div class="blog-chips"><span class="blog-chips-label">{label}</span>{"".join(links)}</div>'
+    h = re.sub(r'<p><strong>([^<]{1,30}):?</strong>:?\s*((?:<a href="#[^"]*">[^<]*</a>\s*(?:\u00b7\s*)?)+)</p>', chips, h)
+    # score meters: "Clit: ●●●●○ · G-spot: ●●●○○ ..."
+    def scores(m):
+        cells = re.findall(r'<strong>([^<]+?):?</strong>:?\s*([●○]+)', m.group(0))
+        return '<div class="pos-scores">' + ''.join(
+            f'<span class="pos-score"><b>{k.rstrip(":")}</b><i style="--v:{v.count("●")}">{v}</i></span>' for k, v in cells) + '</div>'
+    h = re.sub(r'<p>(?:<strong>[^<]+</strong>:?\s*[●○]+\s*(?:\u00b7\s*)?)+</p>', scores, h)
+    # "How to do it" + list -> step list; other "Label:" paragraphs -> callouts
+    h = re.sub(r'<p><strong>How to do it:?</strong>:?\s*</p>\s*<ol>', '<p class="blog-steps-title">How to do it</p><ol class="blog-steps">', h)
+    h = re.sub(r'<p><strong>([A-Z][^<.]{1,40}?):</strong>\s*|<p><strong>([A-Z][^<.]{1,40}?)</strong>:\s*',
+               lambda m: f'<p class="blog-tip"><span class="blog-tip-label">{m.group(1) or m.group(2)}</span> ', h)
+    # a label with nothing after it ("**Other smart habits:**" then a list) is a list title
+    h = re.sub(r'<p class="blog-tip"><span class="blog-tip-label">([^<]*)</span>\s*</p>', r'<p class="blog-steps-title">\1</p>', h)
+    # numbered sections ("### 3. Name" or "## 3. Name") become position cards
+    parts = re.split(r'(?=<h[23][ >])', h)
+    out, card_level = [], None
+    for part in parts:
+        m = re.match(r'<(h[23]) id="([^"]*)">(\d+)\.\s*(.*?)</h[23]>', part)
+        lvl = part[1:3] if part.startswith('<h') else None
+        if card_level and lvl and (m or lvl <= card_level):
+            out.append('</div></section>')
+            card_level = None
+        if m:
+            out.append(f'<section class="pos-card" id="{m.group(2)}"><div class="pos-card-head"><span class="pos-num">{m.group(3)}</span>'
+                       f'<{m.group(1)} class="pos-title">{m.group(4)}</{m.group(1)}></div><div class="pos-card-body">{part[m.end():]}')
+            card_level = m.group(1)
+        else:
+            out.append(part)
+    if card_level:
+        out.append('</div></section>')
+    h = ''.join(out)
+    # FAQ as an accordion
+    def faq_block(m):
+        items = re.findall(r'<h3[^>]*>(.*?)</h3>\s*(.*?)(?=<h3|$)', m.group(1), re.S)
+        body = ''.join(f'<details class="blog-faq-item"><summary>{q}</summary><div>{a.strip()}</div></details>' for q, a in items)
+        return f'<h2 id="faq">FAQ</h2><div class="blog-faq">{body}</div>'
+    h = re.sub(r'<h2 id="faq">FAQ</h2>(.*?)(?=<h2|$)', faq_block, h, flags=re.S)
+    # first paragraph gets a drop cap
+    h = re.sub(r'^\s*<p>', '<p class="blog-intro">', h, count=1)
+    return h
+
+
+def toc(h):
+    skip = {'faq', 'related-reading'}
+    items = [{'id': i, 'label': html.unescape(re.sub('<[^>]+>', '', t)).strip()}
+             for i, t in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', h) if i not in skip]
+    first = re.search(r'<section class="pos-card" id="([^"]+)"><div class="pos-card-head"><span class="pos-num">1</span><h2', h)
+    if first:
+        n = len(re.findall(r'class="pos-card"', h))
+        items.append({'id': first.group(1), 'label': f'The {n} positions'})
+    if '<h2 id="faq">' in h:
+        items.append({'id': 'faq', 'label': 'FAQ'})
+    return sorted(items, key=lambda t: h.find(f'id="{t["id"]}"'))
 
 
 def main():
@@ -105,6 +174,8 @@ def main():
             'hero': f'/blog/images/{hero}' if hero in IMGS else '',
             'pillar': meta['slug'] == 'best-sex-positions-for-women',
             'faq': faq,
+            'toc': toc(h),
+            'positions': len(re.findall(r'class="pos-card"', h)),
             'html': h,
         })
     posts.sort(key=lambda p: (not p['pillar'], p['title']))

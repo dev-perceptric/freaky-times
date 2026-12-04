@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Crumbs from '@/components/Crumbs';
 import BlogGate from '@/components/BlogGate';
+import BlogToc from '@/components/BlogToc';
+import { Heat, PostCard, ShopTheMood } from '@/components/BlogParts';
 import { BLOG, formatDate, getPost, relatedPosts } from '@/lib/blog';
 import { SITE_URL, STORE_NAME } from '@/lib/site';
 
@@ -56,33 +57,50 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
       : []),
   ];
   return (
-    <article className="blog-page blog-post">
+    <article className="bp">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <BlogGate />
-      <div className="wrap">
-        <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: post.title, href: `/blog/${post.slug}` }]} />
-        <header className="blog-head">
-          <span className="blog-kicker">{post.category}</span>
+      <header className={`bp-hero${post.hero ? ' has-img' : ''}`}>
+        <div className="wrap">
+          <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: post.title, href: `/blog/${post.slug}` }]} />
+          <div className="bp-hero-grid">
+          <div>
+          <div className="bp-hero-tags">
+            <span className="bl-kicker">{post.category}</span>
+            <Heat level={post.heat} />
+          </div>
           <h1>{post.title}</h1>
-          <p className="blog-meta">
-            {post.readingTime} read{updated ? ` · Updated ${updated}` : ''} · By the {STORE_NAME} Team
-          </p>
-        </header>
-        {post.hero && <img className="blog-hero" src={post.hero} alt={post.title} width={1600} height={900} />}
-        <div className="blog-body" dangerouslySetInnerHTML={{ __html: post.html }} />
-        <p className="blog-disclaimer">For adults 18+. This guide is general information, not medical advice. If sex hurts or something feels wrong, talk to a doctor.</p>
-        <aside className="blog-more">
-          <h2>Keep reading</h2>
-          <div className="blog-grid">
-            {relatedPosts(post.slug).map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">
-                {p.hero && <img src={p.hero} alt="" width={1600} height={900} loading="lazy" />}
-                <div className="blog-card-text">
-                  <h3>{p.title}</h3>
-                  <span className="blog-meta">{p.readingTime} read</span>
-                </div>
-              </Link>
-            ))}
+          <p className="bp-dek">{post.description}</p>
+          <ul className="bp-meta">
+            <li>{post.readingTime} read</li>
+            {post.positions > 0 && <li>{post.positions} positions</li>}
+            {updated && <li>Updated {updated}</li>}
+            <li>By the {STORE_NAME} Team</li>
+          </ul>
+          </div>
+          {post.hero && <div className="bp-hero-art"><img src={post.hero} alt="" width={1600} height={900} /></div>}
+          </div>
+        </div>
+      </header>
+      <div className="wrap bp-wrap">
+        {post.hero && <img className="bp-hero-img" src={post.hero} alt={post.title} width={1600} height={900} />}
+        <div className="bp-layout">
+          <aside className="bp-side">
+            <div className="bp-side-inner">
+              <BlogToc items={post.toc} />
+              <ShopTheMood compact />
+            </div>
+          </aside>
+          <div className="bp-main">
+            <div className="bp-body" dangerouslySetInnerHTML={{ __html: post.html }} />
+            <p className="bp-disclaimer">For adults 18+. This guide is general information, not medical advice. If sex hurts or something feels wrong, talk to a doctor.</p>
+            <ShopTheMood />
+          </div>
+        </div>
+        <aside className="bp-more">
+          <div className="bl-section-head"><h2>Keep reading</h2></div>
+          <div className="bl-grid">
+            {relatedPosts(post.slug).map((p) => <PostCard key={p.slug} post={p} />)}
           </div>
         </aside>
       </div>

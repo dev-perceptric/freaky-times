@@ -14,6 +14,8 @@ export type BlogPost = {
   hero: string;
   pillar: boolean;
   faq: { q: string; a: string }[];
+  toc: { id: string; label: string }[];
+  positions: number;
   html: string;
 };
 

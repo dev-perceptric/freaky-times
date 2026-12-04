@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
+import { PostCard, ShopTheMood } from '@/components/BlogParts';
 import { BLOG } from '@/lib/blog';
 
 export const metadata: Metadata = {
@@ -11,39 +11,49 @@ export const metadata: Metadata = {
 
 export default function BlogIndex() {
   const [pillar, ...rest] = BLOG;
+  const positions = BLOG.reduce((n, p) => n + p.positions, 0);
+  const firstRow = rest.slice(0, 6);
+  const more = rest.slice(6);
   return (
-    <section className="blog-page">
-      <div className="wrap">
-        <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }]} />
-        <div className="shop-head"><h1>The Freaky Blog</h1></div>
-        <p className="lede">Sex positions, pleasure tips and real talk, written for women. For adults 18+.</p>
-
-        {pillar && (
-          <Link href={`/blog/${pillar.slug}`} className="blog-feature">
-            {pillar.hero && <img src={pillar.hero} alt="" width={1600} height={900} />}
-            <div className="blog-feature-text">
-              <span className="blog-kicker">Start here</span>
-              <h2>{pillar.title}</h2>
-              <p>{pillar.description}</p>
-              <span className="blog-meta">{pillar.readingTime} read</span>
-            </div>
-          </Link>
-        )}
-
-        <div className="blog-grid">
-          {rest.map((p) => (
-            <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">
-              {p.hero && <img src={p.hero} alt="" width={1600} height={900} loading="lazy" />}
-              <div className="blog-card-text">
-                <span className="blog-kicker">{p.category}</span>
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
-                <span className="blog-meta">{p.readingTime} read</span>
-              </div>
-            </Link>
-          ))}
+    <div className="bl-index">
+      <section className="bl-hero">
+        <div className="wrap">
+          <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }]} />
+          <p className="bl-hero-kicker">The Freaky Blog · 18+</p>
+          <h1 className="bl-hero-title">Sex, <em>after dark.</em></h1>
+          <p className="bl-hero-lede">Positions, pleasure and real talk for women who want more. No shame, no fluff, just what actually feels good.</p>
+          <ul className="bl-hero-stats">
+            <li><b>{BLOG.length}</b> guides</li>
+            <li><b>{positions}+</b> positions</li>
+            <li><b>Her</b> pleasure first</li>
+          </ul>
         </div>
+      </section>
+
+      <div className="wrap bl-index-body">
+        {pillar && <PostCard post={pillar} big />}
+
+        <div className="bl-section-head">
+          <h2>Fresh guides</h2>
+          <p>Pick a mood. Every guide has step-by-step positions and tips that work.</p>
+        </div>
+        <div className="bl-grid">
+          {firstRow.map((p) => <PostCard key={p.slug} post={p} />)}
+        </div>
+
+        <ShopTheMood />
+
+        {more.length > 0 && (
+          <>
+            <div className="bl-section-head">
+              <h2>Keep exploring</h2>
+            </div>
+            <div className="bl-grid">
+              {more.map((p) => <PostCard key={p.slug} post={p} />)}
+            </div>
+          </>
+        )}
       </div>
-    </section>
+    </div>
   );
 }
