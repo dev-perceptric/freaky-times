@@ -1,10 +1,9 @@
-// Product photos are served as ready-made WebP files from the freaky-times R2 bucket. Its public URL is the
-// r2.dev address below until img.freakytimes.com is connected (then change IMG here, in next.config.mjs and in
-// scripts/make_sizes.py). scripts/make_sizes.py writes 200, 480, 828 and 1200 px copies of each photo, so
+// Product photos are served as ready-made WebP files from img.freakytimes.com, the freaky-times R2 bucket's custom
+// domain behind Cloudflare's cache (the same setup as img.blazedkitty.com). scripts/make_sizes.py writes 200, 480, 828 and 1200 px copies of each photo, so
 // the server never resizes images. Photos without ready-made copies fall back to the site's own image
 // service (/_next/image). Client-safe.
 
-const IMG = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev';
+const IMG = 'https://img.freakytimes.com';
 /** Widths made by scripts/make_sizes.py (must match SIZES there). */
 const READY = [200, 480, 828, 1200] as const;
 const HOSTS = ['pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev', 'ae01.alicdn.com', 'images.williams-trading.com'];
@@ -16,7 +15,7 @@ const ready = (src?: string) => !!src && src.startsWith(`${IMG}/`);
 const ok = (src?: string) => !!src && HOSTS.some((h) => src.startsWith(`https://${h}/`));
 /** Smallest ready-made width that covers w. */
 const fit = (w: number) => READY.find((r) => r >= w) ?? READY[READY.length - 1];
-/** https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev/cj/ae-1/abc.jpg -> https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev/w/cj/ae-1/abc-480.webp */
+/** https://img.freakytimes.com/cj/ae-1/abc.jpg -> https://img.freakytimes.com/w/cj/ae-1/abc-480.webp */
 const sized = (src: string, w: number) => `${IMG}/w/${src.slice(IMG.length + 1).replace(/\.[A-Za-z]+$/, '')}-${fit(w)}.webp`;
 
 /** URL of a resized WebP copy of a product photo (or the original for anything else). */

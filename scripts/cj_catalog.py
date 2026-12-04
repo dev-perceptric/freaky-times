@@ -40,7 +40,7 @@ MARKUP = float(os.environ.get('MARKUP', '2.0'))
 
 # Cloudflare R2 (same bucket and public URL as the Printful photos).
 R2_ACCOUNT = '8954ffc36634674f7163d2a03600e7fb'
-R2_PUBLIC = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev'
+R2_PUBLIC = 'https://img.freakytimes.com'
 R2_TOKEN = os.environ.get('CLOUDFLARE_API_TOKEN', 'dummy')
 
 SIZE_RE = re.compile(r'^(XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|ONE ?SIZE|FREE ?SIZE|\d{1,2})$', re.I)
@@ -150,7 +150,7 @@ def us_stock(v):
 
 
 def upload(src, pid):
-    """Copy a CJ photo into R2, make its WebP sizes and return its URL on pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev.
+    """Copy a CJ photo into R2, make its WebP sizes and return its URL on img.freakytimes.com.
     Falls back to the r2.dev URL if the sizes fail, and to CJ's URL if the copy fails."""
     ext = os.path.splitext(urllib.parse.urlparse(src).path)[1].lower() or '.jpg'
     if ext not in ('.jpg', '.jpeg', '.png', '.webp'):

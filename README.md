@@ -53,7 +53,9 @@ Vibe pages (Lace, Sheer & Mesh, Satin & Silk, Leather & Latex, Strappy, Cute & C
 
 ## Product photos
 
-Photos are copied into the `freaky-times` Cloudflare R2 bucket, with ready-made WebP copies at 200, 480, 828 and 1200 px under `w/`. The public address is `https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev` for now. Cloudflare limits r2.dev traffic, so before launch connect `img.freakytimes.com` to the bucket (R2 → freaky-times → Settings → Custom domains, which needs freakytimes.com on Cloudflare DNS) and change the address in `lib/img.ts`, `lib/taxonomy.ts`, `next.config.mjs` and `scripts/make_sizes.py`.
+Photos are copied into the `freaky-times` Cloudflare R2 bucket, with ready-made WebP copies at 200, 480, 828 and 1200 px under `w/`. They are served from `img.freakytimes.com`, the bucket's custom domain behind Cloudflare's cache (the same setup as `img.blazedkitty.com`).
+
+Williams Trading photos: `python3 scripts/wt_photos.py` copies each product's main and hover photo into R2 with the four WebP sizes (`--max-index 5` for every photo). The Cloudflare API allows 1,200 uploads every 5 minutes, so a full run takes hours; it is safe to stop and run again.
 
 ## Orders
 

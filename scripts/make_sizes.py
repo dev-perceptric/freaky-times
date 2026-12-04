@@ -1,14 +1,14 @@
 """Make ready-made WebP sizes of every product photo on R2, so the site never resizes images itself.
 
 For each photo this writes w/<key without extension>-<width>.webp at 200, 480, 828 and 1200 px wide
-(never larger than the original), then points the catalog at https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev/<key>.
+(never larger than the original), then points the catalog at https://img.freakytimes.com/<key>.
 lib/img.ts sees that host and links straight to the ready-made files, served from Cloudflare's cache.
 Photos still on AliExpress's CDN are copied into R2 first, under ext/alicdn/.
 
 Usage:
   python3 scripts/make_sizes.py              # every photo in lib/ae-products.json and lib/cj-products.json
   python3 scripts/make_sizes.py --limit 50   # try a few first
-Safe to stop and run again: photos already on pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev are skipped.
+Safe to stop and run again: photos already on img.freakytimes.com are skipped.
 cj_catalog.upload() calls make_sizes() too, so new imports get their sizes right away.
 """
 import io
@@ -29,7 +29,7 @@ ACCOUNT = '8954ffc36634674f7163d2a03600e7fb'
 BUCKET = 'freaky-times'
 TOKEN = os.environ.get('CLOUDFLARE_API_TOKEN', 'dummy')
 PUB = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev'
-IMG = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev'
+IMG = 'https://img.freakytimes.com'
 # Must match READY in lib/img.ts.
 SIZES = (200, 480, 828, 1200)
 QUALITY = 75
@@ -104,7 +104,7 @@ def make_sizes(key, original):
 
 
 def process(src):
-    """Make sizes for one photo URL and return its new URL on pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev."""
+    """Make sizes for one photo URL and return its new URL on img.freakytimes.com."""
     key = key_for(src)
     if not key:
         raise ValueError('not an R2 or AliExpress photo')

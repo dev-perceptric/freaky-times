@@ -32,7 +32,7 @@ ACCOUNT = '8954ffc36634674f7163d2a03600e7fb'
 BUCKET = 'freaky-times'
 TOKEN = os.environ.get('CLOUDFLARE_API_TOKEN', 'dummy')
 # Must match IMG in lib/img.ts.
-IMG = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev'
+IMG = 'https://img.freakytimes.com'
 SIZES = (200, 480, 828, 1200)
 QUALITY = 75
 CACHE = 'public, max-age=31536000, immutable'
