@@ -1,24 +1,13 @@
-// How the store is organized: lines (Lingerie, Sleep & Lounge...), the categories inside them, plus vibes
-// for browsing and filtering. FreakyTimes is a women's lingerie store, so there are no departments.
+// How the store is organized: lines (Vibrators, Couples Toys, Lingerie...), the categories inside them, plus vibes
+// for browsing and filtering. Lines and categories come from Williams Trading's category tree and are written to
+// lib/wt-taxonomy.json by scripts/wt_catalog.py, so a new catalog run updates the menus on its own.
+import WT from './wt-taxonomy.json';
 
 /** Kept for the import scripts and the hidden Printful catalog, which still list departments. */
 export type Dept = 'women' | 'men';
 
-export type LineId = 'lingerie' | 'sleep' | 'legwear' | 'costumes' | 'clubwear' | 'accessories';
-
-export type CategoryId =
-  // Lingerie
-  | 'bra-sets' | 'bodysuits' | 'babydolls' | 'corsets' | 'bras' | 'panties' | 'garters'
-  // Sleep & lounge
-  | 'robes' | 'pajamas' | 'slips'
-  // Legwear
-  | 'stockings' | 'bodystockings'
-  // Costumes
-  | 'costumes'
-  // Clubwear
-  | 'dresses' | 'sets' | 'bikinis'
-  // Accessories
-  | 'chokers' | 'body-jewelry' | 'masks' | 'gloves' | 'pasties' | 'extras';
+export type LineId = string;
+export type CategoryId = string;
 
 export const CDN = 'https://img.freakytimes.com';
 
@@ -28,14 +17,10 @@ export interface LineDef {
   blurb: string;
 }
 
-export const LINES: LineDef[] = [
-  { id: 'lingerie', label: 'Lingerie', blurb: 'Bra sets, bodysuits, babydolls and corsets. Lace, mesh and bad ideas.' },
-  { id: 'sleep', label: 'Sleep & Lounge', blurb: 'Silky robes, slips and pajama sets for staying in on purpose.' },
-  { id: 'legwear', label: 'Legwear', blurb: 'Thigh highs, fishnets and bodystockings that finish the look.' },
-  { id: 'costumes', label: 'Costumes & Roleplay', blurb: 'Bunny, maid, nurse and more. Pick a character, play the part.' },
-  { id: 'clubwear', label: 'Clubwear & Swim', blurb: 'Bodycon dresses, matching sets and bikinis for going out.' },
-  { id: 'accessories', label: 'Accessories', blurb: 'Chokers, body chains, masks and the little extras.' },
-];
+type WtLine = { id: string; label: string; blurb: string; categories: { id: string; label: string }[] };
+const WT_LINES = (WT as { lines: WtLine[] }).lines;
+
+export const LINES: LineDef[] = WT_LINES.map(({ id, label, blurb }) => ({ id, label, blurb }));
 
 export interface CategoryDef {
   id: CategoryId;
@@ -47,35 +32,7 @@ export interface CategoryDef {
 
 const W: Dept[] = ['women'];
 
-export const CATEGORIES: CategoryDef[] = [
-  { id: 'bra-sets', label: 'Bra & Panty Sets', line: 'lingerie', depts: W },
-  { id: 'bodysuits', label: 'Bodysuits & Teddies', line: 'lingerie', depts: W },
-  { id: 'babydolls', label: 'Babydolls & Chemises', line: 'lingerie', depts: W },
-  { id: 'corsets', label: 'Corsets & Bustiers', line: 'lingerie', depts: W },
-  { id: 'bras', label: 'Bras & Bralettes', line: 'lingerie', depts: W },
-  { id: 'panties', label: 'Panties & Thongs', line: 'lingerie', depts: W },
-  { id: 'garters', label: 'Garters & Harnesses', line: 'lingerie', depts: W },
-
-  { id: 'robes', label: 'Robes & Kimonos', line: 'sleep', depts: W },
-  { id: 'pajamas', label: 'Pajama Sets', line: 'sleep', depts: W },
-  { id: 'slips', label: 'Slips & Nightgowns', line: 'sleep', depts: W },
-
-  { id: 'stockings', label: 'Stockings & Thigh Highs', line: 'legwear', depts: W },
-  { id: 'bodystockings', label: 'Bodystockings & Fishnets', line: 'legwear', depts: W },
-
-  { id: 'costumes', label: 'Costumes & Roleplay', line: 'costumes', depts: W },
-
-  { id: 'dresses', label: 'Bodycon & Mini Dresses', line: 'clubwear', depts: W },
-  { id: 'sets', label: 'Matching Sets', line: 'clubwear', depts: W },
-  { id: 'bikinis', label: 'Bikinis & Swim', line: 'clubwear', depts: W },
-
-  { id: 'chokers', label: 'Chokers & Collars', line: 'accessories', depts: W },
-  { id: 'body-jewelry', label: 'Body Chains & Jewelry', line: 'accessories', depts: W },
-  { id: 'masks', label: 'Masks & Blindfolds', line: 'accessories', depts: W },
-  { id: 'gloves', label: 'Gloves & Sleeves', line: 'accessories', depts: W },
-  { id: 'pasties', label: 'Pasties & Covers', line: 'accessories', depts: W },
-  { id: 'extras', label: 'Extras', line: 'accessories', depts: W },
-];
+export const CATEGORIES: CategoryDef[] = WT_LINES.flatMap((l) => l.categories.map((c) => ({ id: c.id, label: c.label, line: l.id, depts: W })));
 
 export const getLine = (id: string) => LINES.find((l) => l.id === id);
 export const getCategory = (id: string) => CATEGORIES.find((c) => c.id === id);

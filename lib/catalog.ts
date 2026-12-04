@@ -1,121 +1,65 @@
-// The store's collections: every page under /collections/<slug>. Collections are built from each product's
-// category, name and photo tags (lib/tags.ts), so new imports land in the right places on their own.
-// FreakyTimes is women-only, so there are no department pages (DEPTS is empty; the types stay for old code).
+// The store's collections: every page under /collections/<slug>. One collection per line (Vibrators, Lingerie...)
+// and one per category inside it, all read from lib/wt-taxonomy.json, plus vibe and "new" collections.
+// FreakyTimes has no department pages (DEPTS is empty; the types stay for old code).
 import { PRODUCTS, type Product } from './products';
 import { vibeMatches } from './filters';
+import { CATEGORIES, LINES } from './taxonomy';
 
 export type DeptId = 'womens' | 'mens';
 export const DEPTS: { id: DeptId; label: string; short: string; blurb: string }[] = [];
 export const getDept = (id?: string) => DEPTS.find((d) => d.id === id);
 export const inDept = (p: Product, d?: DeptId) => !d || p.depts.includes(d === 'womens' ? 'women' : 'men');
 
-export type GroupId = 'lingerie' | 'sleep' | 'legwear' | 'costumes' | 'clubwear' | 'accessories' | 'themes' | 'new' | 'hidden';
+/** A line id, or one of the extra groups. */
+export type GroupId = string;
 
-export const GROUPS: { id: GroupId; label: string }[] = [
-  { id: 'lingerie', label: 'Lingerie' },
-  { id: 'sleep', label: 'Sleep & Lounge' },
-  { id: 'legwear', label: 'Legwear' },
-  { id: 'costumes', label: 'Costumes' },
-  { id: 'clubwear', label: 'Clubwear & Swim' },
-  { id: 'accessories', label: 'Accessories' },
-];
+export const GROUPS: { id: GroupId; label: string }[] = LINES.map((l) => ({ id: l.id, label: l.label }));
 
 export interface CollectionDef {
   slug: string;
   title: string;
   group: GroupId;
-  /** The group's main collection ("All Lingerie"). */
+  /** The group's main collection ("All Vibrators"). */
   parent?: boolean;
   blurb: string;
   test: (p: Product) => boolean;
   /** Sort the list (default: store order). */
   order?: 'new';
-  /** Kept for old code; every collection is women's. */
+  /** Kept for old code. */
   womenOnly?: boolean;
 }
 
-const cat = (...ids: string[]) => (p: Product) => ids.includes(p.category);
-const sub = (...ids: string[]) => (p: Product) => !!p.attrs?.sub && ids.includes(p.attrs.sub);
-const mat = (id: string) => (p: Product) => !!p.attrs?.material?.includes(id);
 const named = (re: RegExp) => (p: Product) => re.test(p.name);
 const and = (...fs: ((p: Product) => boolean)[]) => (p: Product) => fs.every((f) => f(p));
 const or = (...fs: ((p: Product) => boolean)[]) => (p: Product) => fs.some((f) => f(p));
 const vibe = (id: string) => (p: Product) => vibeMatches(p, id);
-const LINGERIE = cat('bra-sets', 'bodysuits', 'babydolls', 'corsets', 'bras', 'panties', 'garters');
+const mat = (id: string) => (p: Product) => !!p.attrs?.material?.includes(id);
+const lingerie = (p: Product) => p.line === 'lingerie';
+
+/** lingerie--bra-sets -> lingerie-bra-sets */
+const catSlug = (id: string) => id.replace('--', '-');
 
 export const COLLECTIONS: CollectionDef[] = [
-  // Lingerie
-  { slug: 'lingerie', title: 'Lingerie', group: 'lingerie', parent: true, test: LINGERIE,
-    blurb: 'Bra sets, bodysuits, babydolls, corsets and more. Lace, mesh and bad ideas.' },
-  { slug: 'lingerie-sets', title: 'Lingerie Sets', group: 'lingerie', test: cat('bra-sets'),
-    blurb: 'Matching bra and panty sets, from sweet lace to strappy three piece sets with garters.' },
-  { slug: 'bodysuits-teddies', title: 'Bodysuits & Teddies', group: 'lingerie', test: cat('bodysuits'),
-    blurb: 'One piece, zero effort. Lace, mesh and cut-out bodysuits and teddies.' },
-  { slug: 'babydolls-chemises', title: 'Babydolls & Chemises', group: 'lingerie', test: cat('babydolls'),
-    blurb: 'Short, sheer and flowy. Babydolls and chemises that do the talking.' },
-  { slug: 'corsets-bustiers', title: 'Corsets & Bustiers', group: 'lingerie', test: cat('corsets'),
-    blurb: 'Lace-up corsets, bustiers and waist cinchers for a snatched waist.' },
-  { slug: 'bras-bralettes', title: 'Bras & Bralettes', group: 'lingerie', test: cat('bras'),
-    blurb: 'Lace bralettes, push-ups and open cup bras.' },
-  { slug: 'panties-thongs', title: 'Panties & Thongs', group: 'lingerie', test: cat('panties'),
-    blurb: 'Thongs, G-strings, cheekies and the ones with surprises in the back.' },
-  { slug: 'garters-harnesses', title: 'Garters & Harnesses', group: 'lingerie', test: cat('garters'),
-    blurb: 'Garter belts, leg garters and strappy body harnesses.' },
+  ...LINES.flatMap((l): CollectionDef[] => [
+    { slug: l.id, title: l.label, group: l.id, parent: true, test: (p) => p.line === l.id, blurb: l.blurb },
+    ...CATEGORIES.filter((c) => c.line === l.id).map((c) => ({
+      slug: catSlug(c.id), title: c.label, group: l.id, test: (p: Product) => p.category === c.id, blurb: `${c.label} from our ${l.label.toLowerCase()} range.`,
+    })),
+  ]),
 
-  // Sleep & lounge
-  { slug: 'sleep-lounge', title: 'Sleep & Lounge', group: 'sleep', parent: true, test: cat('robes', 'pajamas', 'slips'),
-    blurb: 'Silky robes, slips and pajama sets for staying in on purpose.' },
-  { slug: 'robes-kimonos', title: 'Robes & Kimonos', group: 'sleep', test: cat('robes'), blurb: 'Satin, lace and sheer robes to throw over anything (or nothing).' },
-  { slug: 'pajama-sets', title: 'Pajama Sets', group: 'sleep', test: cat('pajamas'), blurb: 'Satin cami sets, lace shorts sets and silky long pajamas.' },
-  { slug: 'slips-nightgowns', title: 'Slips & Nightgowns', group: 'sleep', test: cat('slips'), blurb: 'Slip dresses and nightgowns, short and silky.' },
-
-  // Legwear
-  { slug: 'legwear', title: 'Legwear', group: 'legwear', parent: true, test: cat('stockings', 'bodystockings'),
-    blurb: 'Thigh highs, fishnets and bodystockings that finish the look.' },
-  { slug: 'stockings-thigh-highs', title: 'Stockings & Thigh Highs', group: 'legwear', test: cat('stockings'), blurb: 'Lace top thigh highs, fishnet stockings and sheer tights.' },
-  { slug: 'bodystockings', title: 'Bodystockings & Fishnets', group: 'legwear', test: cat('bodystockings'), blurb: 'Head to toe fishnet and mesh bodystockings.' },
-
-  // Costumes
-  { slug: 'costumes-roleplay', title: 'Costumes & Roleplay', group: 'costumes', parent: true, test: cat('costumes'),
-    blurb: 'Bunny, maid, nurse, kitty and more. Pick a character, play the part.' },
-  { slug: 'bunny-costumes', title: 'Bunny Costumes', group: 'costumes', test: and(cat('costumes'), or(sub('bunny'), named(/bunny|rabbit/i))), blurb: 'Ears, tails and attitude.' },
-  { slug: 'maid-costumes', title: 'Maid Costumes', group: 'costumes', test: and(cat('costumes'), or(sub('maid'), named(/maid/i))), blurb: 'Lace aprons, frills and a feather duster energy.' },
-  { slug: 'nurse-costumes', title: 'Nurse Costumes', group: 'costumes', test: and(cat('costumes'), or(sub('nurse'), named(/nurse/i))), blurb: 'The doctor will see you now.' },
-  { slug: 'secretary-costumes', title: 'Secretary & Teacher Costumes', group: 'costumes', test: and(cat('costumes'), or(sub('schoolteacher'), named(/secretary|teacher|office|boss/i))), blurb: 'Pencil skirts, sheer blouses and glasses. Office hours are over.' },
-  { slug: 'uniform-costumes', title: 'Police & Flight Attendant', group: 'costumes', test: and(cat('costumes'), or(sub('police'), named(/police|cop|flight|stewardess|attendant|pilot/i))), blurb: 'Badges, caps and uniforms that mean business.' },
-  { slug: 'kitty-costumes', title: 'Kitty Costumes', group: 'costumes', test: and(cat('costumes'), or(sub('cat'), named(/\b(cat|kitty|kitten)\b/i))), blurb: 'Cat ears, collars and claws out.' },
-
-  // Clubwear & swim
-  { slug: 'clubwear-swim', title: 'Clubwear & Swim', group: 'clubwear', parent: true, test: cat('dresses', 'sets', 'bikinis'),
-    blurb: 'Bodycon dresses, sheer sets and bikinis for going out and showing off.' },
-  { slug: 'bodycon-dresses', title: 'Bodycon & Mini Dresses', group: 'clubwear', test: cat('dresses'), blurb: 'Tight, short and sheer dresses for the club.' },
-  { slug: 'matching-sets', title: 'Matching Sets', group: 'clubwear', test: cat('sets'), blurb: 'Two piece sets, catsuits and jumpsuits.' },
-  { slug: 'bikinis-swim', title: 'Bikinis & Swim', group: 'clubwear', test: cat('bikinis'), blurb: 'Micro bikinis, one pieces and cover ups.' },
-
-  // Accessories
-  { slug: 'accessories', title: 'Accessories', group: 'accessories', parent: true, test: cat('chokers', 'body-jewelry', 'masks', 'gloves', 'pasties'),
-    blurb: 'Chokers, body chains, masks, gloves and the little extras.' },
-  { slug: 'chokers-collars', title: 'Chokers & Collars', group: 'accessories', test: cat('chokers'), blurb: 'Lace chokers, leather collars and O-rings.' },
-  { slug: 'body-chains', title: 'Body Chains & Jewelry', group: 'accessories', test: cat('body-jewelry'), blurb: 'Body chains, waist chains and sparkly extras.' },
-  { slug: 'masks-blindfolds', title: 'Masks & Blindfolds', group: 'accessories', test: cat('masks'), blurb: 'Lace masks, masquerade masks and satin blindfolds.' },
-  { slug: 'gloves-sleeves', title: 'Gloves & Sleeves', group: 'accessories', test: cat('gloves'), blurb: 'Lace, satin and fishnet gloves.' },
-  { slug: 'pasties-covers', title: 'Pasties & Covers', group: 'accessories', test: cat('pasties'), blurb: 'Pasties, nipple covers and body tape.' },
-
-  // Vibes
-  { slug: 'lace-lingerie', title: 'Lace Lingerie', group: 'themes', test: or(mat('lace'), vibe('lace')), blurb: 'Lace on lace on lace.' },
-  { slug: 'sheer-lingerie', title: 'Sheer & Mesh', group: 'themes', test: or(mat('mesh'), vibe('sheer')), blurb: 'See-through on purpose.' },
-  { slug: 'satin-silk', title: 'Satin & Silk', group: 'themes', test: or(mat('satin'), vibe('satin')), blurb: 'Smooth, shiny and soft to the touch.' },
-  { slug: 'leather-latex', title: 'Leather & Latex', group: 'themes', test: or(mat('faux-leather'), mat('latex'), vibe('leather')), blurb: 'Faux leather, vinyl and wet look.' },
-  { slug: 'strappy-lingerie', title: 'Strappy & Cut-Out', group: 'themes', test: vibe('strappy'), blurb: 'Straps, cut-outs and open backs.' },
-  { slug: 'cute-lingerie', title: 'Cute & Coquette', group: 'themes', test: vibe('cute'), blurb: 'Bows, ruffles and a sweet face.' },
-  { slug: 'bridal-lingerie', title: 'Bridal & White', group: 'themes', test: vibe('bridal'), blurb: 'White lace for the big night, or any night.' },
-  { slug: 'goth-lingerie', title: 'Goth & Dark', group: 'themes', test: vibe('dark'), blurb: 'Black lace, chains and a little danger.' },
-  { slug: 'plus-size-lingerie', title: 'Plus Size', group: 'themes', test: vibe('plus'), blurb: 'Curves welcome, in sizes up to 5XL.' },
-  { slug: 'red-lingerie', title: 'Red Lingerie', group: 'themes', test: or((p) => p.attrs?.color === 'red', named(/\b(red|wine|burgundy)\b/i)), blurb: 'Red means go.' },
-  { slug: 'black-lingerie', title: 'Black Lingerie', group: 'themes', test: or((p) => p.attrs?.color === 'black', named(/\bblack\b/i)), blurb: 'Always in style, never innocent.' },
+  // Vibes (lingerie only)
+  { slug: 'lace-lingerie', title: 'Lace Lingerie', group: 'themes', test: and(lingerie, or(mat('lace'), vibe('lace'))), blurb: 'Lace on lace on lace.' },
+  { slug: 'sheer-lingerie', title: 'Sheer & Mesh', group: 'themes', test: and(lingerie, or(mat('mesh'), vibe('sheer'))), blurb: 'See-through on purpose.' },
+  { slug: 'satin-silk', title: 'Satin & Silk', group: 'themes', test: and(lingerie, or(mat('satin'), vibe('satin'))), blurb: 'Smooth, shiny and soft to the touch.' },
+  { slug: 'leather-latex', title: 'Leather & Latex', group: 'themes', test: and(lingerie, or(mat('faux-leather'), mat('latex'), vibe('leather'))), blurb: 'Faux leather, vinyl and wet look.' },
+  { slug: 'strappy-lingerie', title: 'Strappy & Cut-Out', group: 'themes', test: and(lingerie, vibe('strappy')), blurb: 'Straps, cut-outs and open backs.' },
+  { slug: 'bridal-lingerie', title: 'Bridal & White', group: 'themes', test: and(lingerie, vibe('bridal')), blurb: 'White lace for the big night, or any night.' },
+  { slug: 'plus-size-lingerie', title: 'Plus Size', group: 'themes', test: and(lingerie, or(vibe('plus'), named(/\b(queen|1x|2x|3x|q\/s)\b/i))), blurb: 'Curves welcome.' },
+  { slug: 'red-lingerie', title: 'Red Lingerie', group: 'themes', test: and(lingerie, named(/\b(red|wine|burgundy)\b/i)), blurb: 'Red means go.' },
+  { slug: 'black-lingerie', title: 'Black Lingerie', group: 'themes', test: and(lingerie, named(/\b(black|blk)\b/i)), blurb: 'Always in style, never innocent.' },
 
   // New
-  { slug: 'new-in', title: 'New In', group: 'new', order: 'new', test: () => true, blurb: 'The latest drops. Get them before they sell out.' },
+  { slug: 'new-in', title: 'New In', group: 'new', order: 'new', test: () => true, blurb: 'The latest arrivals. Get them before they sell out.' },
   { slug: 'trending', title: 'Trending Now', group: 'new', test: () => true, blurb: 'What everyone is adding to their bag right now.' },
   { slug: 'under-20', title: 'Under $20', group: 'new', test: (p) => p.price < 20, blurb: 'Freaky on a budget.' },
 ];
@@ -127,12 +71,11 @@ const ORDER = new Map(SHOP.map((p, i) => [p.slug, i]));
 const NEW_FROM = SHOP.length - 200;
 export const isNew = (p: Product) => (ORDER.get(p.slug) ?? -1) >= NEW_FROM;
 
-export const ALL: CollectionDef = { slug: 'all', title: 'Shop All', group: 'hidden', test: () => true, blurb: 'Every piece in the store: lingerie, sleepwear, legwear, costumes, clubwear and accessories.' };
+export const ALL: CollectionDef = { slug: 'all', title: 'Shop All', group: 'hidden', test: () => true, blurb: 'Everything in the store: couples toys, vibrators, lube, lingerie, games and more.' };
 export const getCollection = (slug: string) => (slug === 'all' ? ALL : COLLECTIONS.find((c) => c.slug === slug));
 
-/** Core lingerie first, so mixed rows lead with sets and bodysuits instead of accessories. */
-const MIX_ORDER = ['bra-sets', 'bodysuits', 'babydolls', 'corsets', 'robes', 'stockings', 'bras', 'panties', 'costumes', 'garters', 'pajamas',
-  'slips', 'bodystockings', 'dresses', 'sets', 'bikinis', 'chokers', 'body-jewelry', 'masks', 'gloves', 'pasties'];
+/** Categories in menu order, so mixed rows lead with couples toys and vibrators. */
+const MIX_ORDER = CATEGORIES.map((c) => c.id);
 
 /** Newest pieces first, taking one from each category in turn so no one category takes over. */
 export function mixed(list: Product[], rank: (a: Product, b: Product) => number = (a, b) => ORDER.get(b.slug)! - ORDER.get(a.slug)!) {
@@ -156,8 +99,8 @@ export function productsIn(c: CollectionDef, dept?: DeptId): Product[] {
   if (cache.has(key)) return cache.get(key)!;
   let list = SHOP.filter((p) => inDept(p, dept) && c.test(p));
   if (c.order === 'new') list = [...list].sort((a, b) => ORDER.get(b.slug)! - ORDER.get(a.slug)!);
-  // Trending: pieces sold in the most colors and sizes (usually the seller's best sellers), mixed across categories.
-  if (c.slug === 'trending') list = mixed(list, (a, b) => b.colors.length * b.sizes.length - a.colors.length * a.sizes.length || ORDER.get(b.slug)! - ORDER.get(a.slug)!);
+  // Trending: the items Williams Trading stocks most of (usually their best sellers), mixed across categories.
+  if (c.slug === 'trending') list = mixed(list, (a, b) => (b.wt?.stock ?? 0) - (a.wt?.stock ?? 0) || ORDER.get(b.slug)! - ORDER.get(a.slug)!);
   cache.set(key, list);
   return list;
 }
@@ -177,12 +120,7 @@ export function allCollectionPaths(): { slug: string; dept?: DeptId }[] {
 }
 
 /** The main collection for a category, used for breadcrumbs and old links. */
-export const CATEGORY_COLLECTION: Record<string, string> = {
-  'bra-sets': 'lingerie-sets', bodysuits: 'bodysuits-teddies', babydolls: 'babydolls-chemises', corsets: 'corsets-bustiers', bras: 'bras-bralettes',
-  panties: 'panties-thongs', garters: 'garters-harnesses', robes: 'robes-kimonos', pajamas: 'pajama-sets', slips: 'slips-nightgowns',
-  stockings: 'stockings-thigh-highs', bodystockings: 'bodystockings', costumes: 'costumes-roleplay', dresses: 'bodycon-dresses', sets: 'matching-sets',
-  bikinis: 'bikinis-swim', chokers: 'chokers-collars', 'body-jewelry': 'body-chains', masks: 'masks-blindfolds', gloves: 'gloves-sleeves', pasties: 'pasties-covers',
-};
+export const CATEGORY_COLLECTION: Record<string, string> = Object.fromEntries(CATEGORIES.map((c) => [c.id, catSlug(c.id)]));
 
 export interface Crumb { label: string; href: string }
 

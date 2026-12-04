@@ -17,10 +17,10 @@ const serif = Instrument_Serif({ weight: '400', style: ['italic'], subsets: ['la
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: { default: 'FreakyTimes | Lingerie, Bodysuits, Babydolls & Sexy Sleepwear', template: '%s | FreakyTimes' },
+  title: { default: 'FreakyTimes | Couples Toys, Vibrators, Lube & Lingerie', template: '%s | FreakyTimes' },
   ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   ...(PINTEREST_VERIFICATION ? { other: { 'p:domain_verify': PINTEREST_VERIFICATION } } : {}),
-  description: 'Lingerie for freaky times: lace bra sets, bodysuits, babydolls, corsets, robes, thigh highs and costumes. Free shipping worldwide.',
+  description: 'Toys for freaky times: couples toys, vibrators, lube, massage oils, games and lingerie. Free shipping and discreet packaging.',
 };
 
 export const viewport: Viewport = { themeColor: '#ff3d8b', viewportFit: 'cover' };

@@ -11,6 +11,7 @@ import {
   type Recipient,
 } from '@/lib/printful';
 import { getSession, getSessionLineItems, stripe, verifyStripeSignature, type CheckoutSession } from '@/lib/stripe';
+import { sendWt, type WtOrderResult } from '@/lib/wt';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -121,13 +122,24 @@ async function sendAe(session: CheckoutSession, lines: Line[]) {
   }, aeLines);
 }
 
-/** Turns one paid Stripe Checkout session into Printful, CJ and AliExpress orders. Safe to run twice. */
+/** Sends the Williams Trading part of an order (an email to place by hand until their order API is connected). */
+async function sendWtPart(session: CheckoutSession, lines: Line[]) {
+  const r = recipientFrom(session);
+  const ship = session.collected_information?.shipping_details ?? session.shipping_details;
+  return sendWt(`${externalIdFor(session.id)}-WT`, {
+    name: r.name, address1: r.address1, address2: r.address2, city: r.city, state: ship?.address?.state ?? undefined,
+    zip: r.zip, country: r.country_code, email: r.email, phone: r.phone,
+  }, lines.map((l) => ({ product: l.product, quantity: l.quantity, unitCents: l.unitCents })));
+}
+
+/** Turns one paid Stripe Checkout session into Williams Trading, Printful, CJ and AliExpress orders. Safe to run twice. */
 async function fulfil(sessionId: string) {
   const [session, lineItems] = await Promise.all([getSession(sessionId), getSessionLineItems(sessionId)]);
 
   const printfulLines: Line[] = [];
   const cjLines: Line[] = [];
   const aeLines: Line[] = [];
+  const wtLines: Line[] = [];
   for (const li of lineItems) {
     const meta = li.price?.product?.metadata ?? {};
     // Hidden products still get fulfilled if someone already paid for them.
@@ -137,12 +149,14 @@ async function fulfil(sessionId: string) {
       continue;
     }
     const line = { product, color: meta.color ?? '', size: meta.size ?? '', quantity: li.quantity ?? 1, unitCents: li.price?.unit_amount ?? null };
-    if (product.cj) cjLines.push(line);
+    if (product.wt) wtLines.push(line);
+    else if (product.cj) cjLines.push(line);
     else if (product.ae) aeLines.push(line);
     else if (product.printful) printfulLines.push(line);
   }
 
-  const result: { printful?: Awaited<ReturnType<typeof sendPrintful>>; cj?: CjOrderResult[]; aliexpress?: AeOrderResult } = {};
+  const result: { printful?: Awaited<ReturnType<typeof sendPrintful>>; cj?: CjOrderResult[]; aliexpress?: AeOrderResult; wt?: WtOrderResult } = {};
+  if (wtLines.length) result.wt = await sendWtPart(session, wtLines);
   if (printfulLines.length) result.printful = await sendPrintful(session, printfulLines);
   if (cjLines.length) result.cj = await sendCj(session, cjLines);
   if (aeLines.length) result.aliexpress = await sendAe(session, aeLines);
@@ -152,8 +166,9 @@ async function fulfil(sessionId: string) {
   const newCj = (result.cj ?? []).filter((o) => o.status !== 'already_sent');
   const newPrintful = result.printful && result.printful.status !== 'already_sent' ? result.printful : undefined;
   const newAe = result.aliexpress && result.aliexpress.status !== 'already_sent' ? result.aliexpress : undefined;
-  if (session.payment_intent && (newPrintful || newCj.length || newAe)) {
+  if (session.payment_intent && (newPrintful || newCj.length || newAe || result.wt)) {
     const form = new URLSearchParams();
+    if (result.wt) form.append('metadata[williams_trading_items]', result.wt.items);
     if (newPrintful) {
       form.append('metadata[printful_order_id]', String(newPrintful.orderId));
       form.append('metadata[printful_external_id]', newPrintful.externalId);
@@ -172,7 +187,7 @@ async function fulfil(sessionId: string) {
   return result;
 }
 
-// Stripe calls this after checkout. Paid sessions become Printful and CJ orders.
+// Stripe calls this after checkout. Paid sessions become supplier orders.
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) return NextResponse.json({ error: 'Webhook not configured' }, { status: 503 });

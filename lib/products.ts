@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import type { CategoryId, Dept, LineId } from './taxonomy';
 import type { Attrs } from './tags';
 import CJ_PRODUCTS from './cj-products.json';
@@ -42,6 +44,17 @@ export interface AeInfo {
   variants: AeVariant[];
 }
 
+/** Williams Trading item. One product per Williams Trading SKU. */
+export interface WtInfo {
+  sku: string;
+  /** What Williams Trading charges us, in USD, before shipping. */
+  cost: number;
+  /** Units in stock at the last catalog run. */
+  stock: number;
+  brand: string;
+  barcode: string;
+}
+
 export interface Product {
   slug: string;
   code: string;
@@ -65,6 +78,8 @@ export interface Product {
   cj?: CjInfo;
   /** Set when AliExpress ships this piece. */
   ae?: AeInfo;
+  /** Set when Williams Trading ships this piece. */
+  wt?: WtInfo;
   /** Photos for products that don't use mockups.json (CJ). color '*' means every color. */
   photos?: { src: string; color: string }[];
   details: string[];
@@ -78,21 +93,38 @@ export interface Product {
   attrs?: Attrs;
 }
 
-// CJ Dropshipping products, written by scripts/cj_catalog.py from scripts/cj_picks.json.
+// Williams Trading products, written by scripts/wt_catalog.py. The file is large (about 20 MB), so it is read from
+// disk when the server starts instead of being bundled. next.config.mjs and the Dockerfile ship it with the server.
+function loadWt(): Product[] {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'lib', 'wt-products.json'), 'utf8')) as Product[];
+  } catch (e) {
+    console.error('products: could not read lib/wt-products.json', e);
+    return [];
+  }
+}
+const WT_PRODUCTS = loadWt();
 
-/** Everything we've ever listed, hidden or not. Used to fulfil orders already paid for. */
-export const ALL_PRODUCTS: Product[] = [...(AE_PRODUCTS as Product[]), ...(CJ_PRODUCTS as Product[])];
+/** Everything we've ever listed, hidden or not. Old AliExpress and CJ items stay here so orders already paid for still go out. */
+export const ALL_PRODUCTS: Product[] = [...WT_PRODUCTS, ...(AE_PRODUCTS as Product[]), ...(CJ_PRODUCTS as Product[])];
 
-/** What the store shows and sells. */
-export const PRODUCTS: Product[] = ALL_PRODUCTS;
+/** What the store shows and sells: Williams Trading only. */
+export const PRODUCTS: Product[] = WT_PRODUCTS;
+
+const BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
+const ANY_BY_SLUG = new Map<string, Product>();
+for (const p of [...ALL_PRODUCTS].reverse()) {
+  for (const s of p.oldSlugs ?? []) ANY_BY_SLUG.set(s, p);
+  ANY_BY_SLUG.set(p.slug, p);
+}
 
 export function getProduct(slug: string) {
-  return PRODUCTS.find((p) => p.slug === slug);
+  return BY_SLUG.get(slug);
 }
 
 /** Finds a product even if it's hidden from the store. */
 export function findAnyProduct(slug: string) {
-  return ALL_PRODUCTS.find((p) => p.slug === slug || p.oldSlugs?.includes(slug));
+  return ANY_BY_SLUG.get(slug);
 }
 
 export { cjVariant, aeVariant, inStock } from './stock';

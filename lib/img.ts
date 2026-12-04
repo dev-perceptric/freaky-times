@@ -7,7 +7,7 @@
 const IMG = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev';
 /** Widths made by scripts/make_sizes.py (must match SIZES there). */
 const READY = [200, 480, 828, 1200] as const;
-const HOSTS = ['pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev', 'ae01.alicdn.com'];
+const HOSTS = ['pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev', 'ae01.alicdn.com', 'images.williams-trading.com'];
 /** Widths the fallback image service makes (must match next.config images.deviceSizes / imageSizes). */
 export const WIDTHS = [96, 160, 256, 480, 768, 1080, 1600] as const;
 export type Width = (typeof WIDTHS)[number];

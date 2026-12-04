@@ -1,6 +1,6 @@
 import { RETURN_DAYS, WELCOME_PERCENT } from '@/lib/site';
 
-const MESSAGES = ['Free shipping on every order', `${RETURN_DAYS} day returns`, `${WELCOME_PERCENT}% off your first order`, 'New lingerie drops every week', 'Discreet packaging, always'];
+const MESSAGES = ['Free shipping on every order', `${RETURN_DAYS} day returns`, `${WELCOME_PERCENT}% off your first order`, 'Ships fast from the USA', 'Discreet packaging, always'];
 
 /** Black bar at the very top with messages that scroll sideways. */
 export default function Announcement() {

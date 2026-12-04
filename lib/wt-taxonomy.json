@@ -1,0 +1,702 @@
+{
+ "lines": [
+  {
+   "id": "couples",
+   "label": "Couples Toys",
+   "blurb": "Toys made for two: wearables, remote and app toys, rings and more.",
+   "categories": [
+    {
+     "id": "couples--love-rings",
+     "label": "Love Rings"
+    },
+    {
+     "id": "couples--sensual-kits",
+     "label": "Sensual Kits"
+    },
+    {
+     "id": "couples--oral-products",
+     "label": "Oral Products"
+    },
+    {
+     "id": "couples--pussy-clit",
+     "label": "Pussy & Clit"
+    },
+    {
+     "id": "couples--pelvic-exercisers",
+     "label": "Pelvic Exercisers"
+    },
+    {
+     "id": "couples--female-pumps",
+     "label": "Female Pumps"
+    },
+    {
+     "id": "couples--kegel-balls",
+     "label": "Kegel Balls"
+    },
+    {
+     "id": "couples--ben-wa-balls",
+     "label": "Ben Wa Balls"
+    },
+    {
+     "id": "couples--more",
+     "label": "More Couples Toys"
+    }
+   ]
+  },
+  {
+   "id": "vibrators",
+   "label": "Vibrators",
+   "blurb": "Wands, rabbits, bullets, G-spot and suction toys.",
+   "categories": [
+    {
+     "id": "vibrators--eco-friendly-sex-toys",
+     "label": "Eco-Friendly Sex Toys"
+    },
+    {
+     "id": "vibrators--classic-vibrators",
+     "label": "Classic Vibrators"
+    },
+    {
+     "id": "vibrators--g-spot",
+     "label": "G Spot"
+    },
+    {
+     "id": "vibrators--realistic",
+     "label": "Realistic"
+    },
+    {
+     "id": "vibrators--bullets-eggs",
+     "label": "Bullets & Eggs"
+    },
+    {
+     "id": "vibrators--clitoral",
+     "label": "Clitoral"
+    },
+    {
+     "id": "vibrators--magic-wands-body-massagers",
+     "label": "Magic Wands & Body Massagers"
+    },
+    {
+     "id": "vibrators--finger-vibrators",
+     "label": "Finger Vibrators"
+    },
+    {
+     "id": "vibrators--vibrator-sleeves",
+     "label": "Vibrator Sleeves"
+    },
+    {
+     "id": "vibrators--vibrator-kits",
+     "label": "Vibrator Kits"
+    },
+    {
+     "id": "vibrators--hands-free-strap-on-vibes",
+     "label": "Hands Free Strap-On Vibes"
+    },
+    {
+     "id": "vibrators--novelty-vibrators",
+     "label": "Novelty Vibrators"
+    },
+    {
+     "id": "vibrators--love-rings",
+     "label": "Love Rings"
+    },
+    {
+     "id": "vibrators--dildo-dong-kits",
+     "label": "Dildo & Dong Kits"
+    },
+    {
+     "id": "vibrators--discreet-vibrators",
+     "label": "Discreet Vibrators"
+    },
+    {
+     "id": "vibrators--tongue-vibrators",
+     "label": "Tongue Vibrators"
+    },
+    {
+     "id": "vibrators--giant-vibrators",
+     "label": "Giant Vibrators"
+    },
+    {
+     "id": "vibrators--more",
+     "label": "More Vibrators"
+    }
+   ]
+  },
+  {
+   "id": "dildos",
+   "label": "Dildos",
+   "blurb": "Realistic, glass, double and strap-on dildos.",
+   "categories": [
+    {
+     "id": "dildos--realistic-small-medium",
+     "label": "Realistic Small & Medium"
+    },
+    {
+     "id": "dildos--realistic-large",
+     "label": "Realistic Large"
+    },
+    {
+     "id": "dildos--g-spot",
+     "label": "G-Spot"
+    },
+    {
+     "id": "dildos--double-dongs",
+     "label": "Double Dongs"
+    },
+    {
+     "id": "dildos--dildos-dongs-realistic",
+     "label": "Dildos & Dongs Realistic"
+    },
+    {
+     "id": "dildos--unnatural-dildos-dongs",
+     "label": "Unnatural Dildos & Dongs"
+    },
+    {
+     "id": "dildos--porn-star-molded-dildos",
+     "label": "Porn Star Molded Dildos"
+    },
+    {
+     "id": "dildos--inflating-ejaculating-dongs",
+     "label": "Inflating & Ejaculating Dongs"
+    },
+    {
+     "id": "dildos--clone-your-own",
+     "label": "Clone Your Own"
+    },
+    {
+     "id": "dildos--more",
+     "label": "More Dildos"
+    }
+   ]
+  },
+  {
+   "id": "anal",
+   "label": "Anal Toys",
+   "blurb": "Plugs, beads, prostate toys and beginner kits.",
+   "categories": [
+    {
+     "id": "anal--small-medium-butt-plugs",
+     "label": "Small & Medium Butt Plugs"
+    },
+    {
+     "id": "anal--prostate-massagers-p-spot-stimulators",
+     "label": "Prostate Massagers & P Spot Stimulators"
+    },
+    {
+     "id": "anal--t-plugs",
+     "label": "T Plugs"
+    },
+    {
+     "id": "anal--anal-beads",
+     "label": "Anal Beads"
+    },
+    {
+     "id": "anal--anal-douches-enemas-hygiene",
+     "label": "Anal Douches, Enemas & Hygiene"
+    },
+    {
+     "id": "anal--large-huge-butt-plugs",
+     "label": "Large & Huge Butt Plugs"
+    },
+    {
+     "id": "anal--probes-sticks-rods",
+     "label": "Probes, Sticks & Rods"
+    },
+    {
+     "id": "anal--anal-lubes-lotions-sprays-creams",
+     "label": "Anal Lubes, Lotions, Sprays & Creams"
+    },
+    {
+     "id": "anal--anal-trainer-kits",
+     "label": "Anal Trainer Kits"
+    },
+    {
+     "id": "anal--inflatable-butt-plugs",
+     "label": "Inflatable Butt Plugs"
+    },
+    {
+     "id": "anal--more",
+     "label": "More Anal Toys"
+    }
+   ]
+  },
+  {
+   "id": "for-him",
+   "label": "For Him",
+   "blurb": "Strokers, cock rings, pumps and prostate toys.",
+   "categories": [
+    {
+     "id": "for-him--masturbators",
+     "label": "Masturbators"
+    },
+    {
+     "id": "for-him--cock-rings",
+     "label": "Cock Rings"
+    },
+    {
+     "id": "for-him--male-pumps",
+     "label": "Male Pumps"
+    },
+    {
+     "id": "for-him--male-extensions",
+     "label": "Male Extensions"
+    },
+    {
+     "id": "for-him--penis-sleeves-french-ticklers",
+     "label": "Penis Sleeves & French Ticklers"
+    },
+    {
+     "id": "for-him--penis-enhancer-kits",
+     "label": "Penis Enhancer Kits"
+    },
+    {
+     "id": "for-him--fleshlight-and-packers",
+     "label": "Fleshlight and Packers"
+    },
+    {
+     "id": "for-him--male-pump-accessories",
+     "label": "Male Pump Accessories"
+    },
+    {
+     "id": "for-him--more",
+     "label": "More For Him"
+    }
+   ]
+  },
+  {
+   "id": "kink",
+   "label": "Bondage & Kink",
+   "blurb": "Restraints, blindfolds, paddles and starter kits.",
+   "categories": [
+    {
+     "id": "kink--cuffs",
+     "label": "Cuffs"
+    },
+    {
+     "id": "kink--whips-paddles-ticklers",
+     "label": "Whips, Paddles & Ticklers"
+    },
+    {
+     "id": "kink--bondage-restraints",
+     "label": "Bondage Restraints"
+    },
+    {
+     "id": "kink--bondage-kits-kinky-sets",
+     "label": "Bondage Kits & Kinky Sets"
+    },
+    {
+     "id": "kink--body-harnesses",
+     "label": "Body Harnesses"
+    },
+    {
+     "id": "kink--collars-leashes",
+     "label": "Collars & Leashes"
+    },
+    {
+     "id": "kink--blindfolds",
+     "label": "Blindfolds"
+    },
+    {
+     "id": "kink--sex-swings-machines-erotic-furniture",
+     "label": "Sex Swings, Machines & Erotic Furniture"
+    },
+    {
+     "id": "kink--gags-muzzles",
+     "label": "Gags & Muzzles"
+    },
+    {
+     "id": "kink--mens-fetish-wear",
+     "label": "Mens Fetish Wear"
+    },
+    {
+     "id": "kink--bondage-fetish-kink-kits",
+     "label": "Bondage, Fetish & Kink Kits"
+    },
+    {
+     "id": "kink--mens-cock-ball-gear",
+     "label": "Mens Cock & Ball Gear"
+    },
+    {
+     "id": "kink--hoods-goggles",
+     "label": "Hoods & Goggles"
+    },
+    {
+     "id": "kink--more",
+     "label": "More Bondage & Kink"
+    }
+   ]
+  },
+  {
+   "id": "lingerie",
+   "label": "Lingerie",
+   "blurb": "Lingerie, costumes, hosiery and clubwear.",
+   "categories": [
+    {
+     "id": "lingerie--mens-underwear",
+     "label": "Mens Underwear"
+    },
+    {
+     "id": "lingerie--pasties-accessories",
+     "label": "Pasties & Accessories"
+    },
+    {
+     "id": "lingerie--stockings-pantyhose-garters",
+     "label": "Stockings, Pantyhose & Garters"
+    },
+    {
+     "id": "lingerie--naughty-role-play",
+     "label": "Naughty Role Play"
+    },
+    {
+     "id": "lingerie--womens-underwear",
+     "label": "Womens Underwear"
+    },
+    {
+     "id": "lingerie--bra-sets",
+     "label": "Bra Sets"
+    },
+    {
+     "id": "lingerie--sleep-lounge",
+     "label": "Sleep & Lounge"
+    },
+    {
+     "id": "lingerie--sexy-costume-accessories",
+     "label": "Sexy Costume Accessories"
+    },
+    {
+     "id": "lingerie--babydolls-slips",
+     "label": "Babydolls & Slips"
+    },
+    {
+     "id": "lingerie--teddies",
+     "label": "Teddies"
+    },
+    {
+     "id": "lingerie--chemises-mini-dresses",
+     "label": "Chemises & Mini Dresses"
+    },
+    {
+     "id": "lingerie--plus-size",
+     "label": "Plus Size"
+    },
+    {
+     "id": "lingerie--vibrating-underwear",
+     "label": "Vibrating Underwear"
+    },
+    {
+     "id": "lingerie--clothing-sexy-clubwear",
+     "label": "Clothing & Sexy Clubwear"
+    },
+    {
+     "id": "lingerie--more",
+     "label": "More Lingerie"
+    }
+   ]
+  },
+  {
+   "id": "lube",
+   "label": "Lube",
+   "blurb": "Water, silicone, warming, flavored and anal lube.",
+   "categories": [
+    {
+     "id": "lube--flavored",
+     "label": "Flavored"
+    },
+    {
+     "id": "lube--water-based",
+     "label": "Water-Based"
+    },
+    {
+     "id": "lube--desensitizing",
+     "label": "Desensitizing"
+    },
+    {
+     "id": "lube--silicone-based",
+     "label": "Silicone-Based"
+    },
+    {
+     "id": "lube--warming-tingling",
+     "label": "Warming & Tingling"
+    },
+    {
+     "id": "lube--natural",
+     "label": "Natural"
+    },
+    {
+     "id": "lube--oil-based",
+     "label": "Oil-Based"
+    },
+    {
+     "id": "lube--pheromone-based",
+     "label": "Pheromone-Based"
+    },
+    {
+     "id": "lube--more",
+     "label": "More Lube"
+    }
+   ]
+  },
+  {
+   "id": "condoms",
+   "label": "Condoms",
+   "blurb": "Condoms and safer sex.",
+   "categories": [
+    {
+     "id": "condoms--trojan",
+     "label": "Trojan"
+    },
+    {
+     "id": "condoms--assorted-condoms",
+     "label": "Assorted Condoms"
+    },
+    {
+     "id": "condoms--lifestyles",
+     "label": "Lifestyles"
+    },
+    {
+     "id": "condoms--durex",
+     "label": "Durex"
+    },
+    {
+     "id": "condoms--kimono",
+     "label": "Kimono"
+    },
+    {
+     "id": "condoms--trustex",
+     "label": "Trustex"
+    },
+    {
+     "id": "condoms--more",
+     "label": "More Condoms"
+    }
+   ]
+  },
+  {
+   "id": "massage",
+   "label": "Massage & Body",
+   "blurb": "Massage oils, candles, body paints and arousal gels.",
+   "categories": [
+    {
+     "id": "massage--oils",
+     "label": "Oils"
+    },
+    {
+     "id": "massage--sprays",
+     "label": "Sprays"
+    },
+    {
+     "id": "massage--creams",
+     "label": "Creams"
+    },
+    {
+     "id": "massage--gels",
+     "label": "Gels"
+    },
+    {
+     "id": "massage--lotions",
+     "label": "Lotions"
+    },
+    {
+     "id": "massage--aromatherapy",
+     "label": "Aromatherapy"
+    },
+    {
+     "id": "massage--toy-cleaner",
+     "label": "Toy Cleaner"
+    },
+    {
+     "id": "massage--edible-body-accessories",
+     "label": "Edible Body Accessories"
+    },
+    {
+     "id": "massage--body-paints-dessert-toppings",
+     "label": "Body Paints & Dessert Toppings"
+    },
+    {
+     "id": "massage--body-dusts-powders",
+     "label": "Body Dusts & Powders"
+    },
+    {
+     "id": "massage--more",
+     "label": "More Massage & Body"
+    }
+   ]
+  },
+  {
+   "id": "wellness",
+   "label": "Wellness",
+   "blurb": "Kegel trainers, cleaners, hygiene and body care.",
+   "categories": [
+    {
+     "id": "wellness--candles",
+     "label": "Candles"
+    },
+    {
+     "id": "wellness--body-massagers",
+     "label": "Body Massagers"
+    },
+    {
+     "id": "wellness--hygiene-intimate-care",
+     "label": "Hygiene & Intimate Care"
+    },
+    {
+     "id": "wellness--bath-time",
+     "label": "Bath Time"
+    },
+    {
+     "id": "wellness--shaving-personal-grooming",
+     "label": "Shaving & Personal Grooming"
+    },
+    {
+     "id": "wellness--after-bath",
+     "label": "After Bath"
+    },
+    {
+     "id": "wellness--more",
+     "label": "More Wellness"
+    }
+   ]
+  },
+  {
+   "id": "supplements",
+   "label": "Supplements",
+   "blurb": "Supplements and enhancers.",
+   "categories": [
+    {
+     "id": "supplements--sex-pills",
+     "label": "Sex Pills"
+    },
+    {
+     "id": "supplements--sex-drinks",
+     "label": "Sex Drinks"
+    },
+    {
+     "id": "supplements--more",
+     "label": "More Supplements"
+    }
+   ]
+  },
+  {
+   "id": "games",
+   "label": "Games & Gifts",
+   "blurb": "Couples games, party supplies and gag gifts.",
+   "categories": [
+    {
+     "id": "games--adult-party-supplies",
+     "label": "Adult Party Supplies"
+    },
+    {
+     "id": "games--adult-party-games",
+     "label": "Adult Party Games"
+    },
+    {
+     "id": "games--adult-gags-gifts-and-novelties",
+     "label": "Adult Gags, Gifts and Novelties"
+    },
+    {
+     "id": "games--adult-candy-and-erotic-foods",
+     "label": "Adult Candy and Erotic Foods"
+    },
+    {
+     "id": "games--for-the-bachelor-party",
+     "label": "For the Bachelor Party"
+    },
+    {
+     "id": "games--for-the-bachelorette-party",
+     "label": "For the Bachelorette Party"
+    },
+    {
+     "id": "games--more",
+     "label": "More Games & Gifts"
+    }
+   ]
+  },
+  {
+   "id": "books",
+   "label": "Books & Games",
+   "blurb": "Books, card games and dice for two.",
+   "categories": [
+    {
+     "id": "books--x-rated-adult-games",
+     "label": "X-rated Adult Games"
+    },
+    {
+     "id": "books--sex-instruction",
+     "label": "Sex Instruction"
+    },
+    {
+     "id": "books--magazines",
+     "label": "Magazines"
+    },
+    {
+     "id": "books--comics",
+     "label": "Comics"
+    },
+    {
+     "id": "books--more",
+     "label": "More Books & Games"
+    }
+   ]
+  },
+  {
+   "id": "holiday",
+   "label": "Holiday",
+   "blurb": "Valentine, bachelorette and holiday gifts.",
+   "categories": [
+    {
+     "id": "holiday--xmas-items",
+     "label": "Xmas items"
+    },
+    {
+     "id": "holiday--valentines-day",
+     "label": "Valentines Day"
+    }
+   ]
+  },
+  {
+   "id": "dolls",
+   "label": "Dolls",
+   "blurb": "Dolls and inflatables.",
+   "categories": [
+    {
+     "id": "dolls--female",
+     "label": "Female"
+    },
+    {
+     "id": "dolls--male",
+     "label": "Male"
+    },
+    {
+     "id": "dolls--other",
+     "label": "Other"
+    },
+    {
+     "id": "dolls--more",
+     "label": "More Dolls"
+    }
+   ]
+  },
+  {
+   "id": "extras",
+   "label": "Batteries & Storage",
+   "blurb": "Batteries, chargers, storage bags and extras.",
+   "categories": [
+    {
+     "id": "extras--more",
+     "label": "More Batteries & Storage"
+    }
+   ]
+  },
+  {
+   "id": "sale",
+   "label": "Sale",
+   "blurb": "Closeouts and deals.",
+   "categories": [
+    {
+     "id": "sale--more",
+     "label": "More Sale"
+    }
+   ]
+  }
+ ]
+}

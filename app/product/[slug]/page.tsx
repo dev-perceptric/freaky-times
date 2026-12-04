@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { PRODUCTS, findAnyProduct, getProduct, type Product } from '@/lib/products';
+import { findAnyProduct, getProduct, type Product } from '@/lib/products';
 import { SHOP, productTrail } from '@/lib/catalog';
 import { SITE_URL, BRAND } from '@/lib/site';
 import ProductView from '@/components/ProductView';
@@ -13,8 +13,9 @@ import { quickData } from '@/lib/quick';
 import Look, { type LookPiece } from '@/components/Look';
 import Crumbs from '@/components/Crumbs';
 
+// 12,000+ products: pages are made the first time someone opens them, then kept, instead of all at build time.
 export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+  return [];
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {

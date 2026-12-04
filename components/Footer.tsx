@@ -48,7 +48,7 @@ export default function Footer() {
         <Wordmark className="wordmark-xl" />
       </div>
       <div className="wrap footer-bottom">
-        <span>© {new Date().getFullYear()} FreakyTimes · Lingerie, shipped discreetly worldwide</span>
+        <span>© {new Date().getFullYear()} FreakyTimes · Toys, lube and lingerie, shipped discreetly</span>
         <span>Dressed to be undressed</span>
       </div>
     </footer>

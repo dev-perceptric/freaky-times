@@ -52,6 +52,9 @@ export async function POST(req: Request) {
     } else if (p!.cj) {
       body.append(`line_items[${n}][price_data][product_data][metadata][supplier]`, 'cj');
       body.append(`line_items[${n}][price_data][product_data][metadata][cj_vid]`, cjVariant(p!, i.color, i.size)!.vid);
+    } else if (p!.wt) {
+      body.append(`line_items[${n}][price_data][product_data][metadata][supplier]`, 'williams-trading');
+      body.append(`line_items[${n}][price_data][product_data][metadata][wt_sku]`, p!.wt.sku);
     } else if (p!.ae) {
       body.append(`line_items[${n}][price_data][product_data][metadata][supplier]`, 'aliexpress');
       body.append(`line_items[${n}][price_data][product_data][metadata][ae_sku]`, aeVariant(p!, i.color, i.size)!.skuId);

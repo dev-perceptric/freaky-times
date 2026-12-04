@@ -50,8 +50,8 @@ export default function Home() {
     'nurse-costumes': ['The doctor will see you now', 'Nurse Costumes'], 'costumes-roleplay': ['Pick a character', 'Costumes & Roleplay'],
   };
   const slides: Slide[] = ranked.slice(0, 4).map((c, n) => {
-    const [eyebrow, title] = SLIDE_COPY[c.slug] ?? ['Lingerie for freaky times', c.title];
-    return { eyebrow: n === 0 ? 'New drops every week' : eyebrow, title: n === 0 ? 'Lingerie for Freaky Times' : title, cta: `Shop ${c.title.replace(/ Costumes$/, '')}`, href: collectionHref(c.slug),
+    const [eyebrow, title] = SLIDE_COPY[c.slug] ?? ['Made for freaky times', c.title];
+    return { eyebrow: n === 0 ? 'Toys, lube and lingerie for two' : eyebrow, title: n === 0 ? 'Toys for Freaky Times' : title, cta: `Shop ${c.title.replace(/ Costumes$/, '')}`, href: collectionHref(c.slug),
       ...(n === 0 ? { alt: { cta: 'Shop All', href: collectionHref('all') } } : {}), images: slideImgs(c.slug, () => photos(c.slug, 3, n * 3)) };
   }).filter((s) => s.images.length === 3);
 
@@ -105,8 +105,7 @@ export default function Home() {
     </>
   );
 
-  const themes = ['lace-lingerie', 'sheer-lingerie', 'satin-silk', 'leather-latex', 'strappy-lingerie', 'cute-lingerie', 'bridal-lingerie', 'goth-lingerie',
-    'plus-size-lingerie', 'red-lingerie', 'black-lingerie'].filter((s) => productsIn(col(s)).length >= 4);
+  const themes = COLLECTIONS.filter((c) => c.group === 'themes').map((c) => c.slug).filter((s) => productsIn(col(s)).length >= 4);
 
   // 4 hand-picked new pieces, then a mix of other recent categories so one batch doesn't take over the row.
   const newPicked = picked(F.new, 4, used);
@@ -118,11 +117,11 @@ export default function Home() {
       {slides.length ? <Slideshow slides={slides} /> : (
         <section className="ft-hero">
           <div className="wrap ft-hero-in">
-            <p className="eyebrow">New lingerie every week</p>
-            <h1 className="display">Lingerie for<br /><em>freaky</em> times</h1>
-            <p className="lede">Lace sets, bodysuits, babydolls, corsets, robes and thigh highs. Free shipping and discreet packaging on every order.</p>
+            <p className="eyebrow">Toys, lube and lingerie for two</p>
+            <h1 className="display">Toys for<br /><em>freaky</em> times</h1>
+            <p className="lede">Couples toys, vibrators, lube, massage, games and lingerie. Free shipping and discreet packaging on every order.</p>
             <div className="ft-hero-cta">
-              <Link href={empty ? '/about' : collectionHref('lingerie')} className="btn btn-pink">{empty ? 'Opening soon' : 'Shop Lingerie'}</Link>
+              <Link href={empty ? '/about' : collectionHref('couples')} className="btn btn-pink">{empty ? 'Opening soon' : 'Shop Couples Toys'}</Link>
               {!empty && <Link href="/collections/all" className="btn btn-line">Shop All</Link>}
             </div>
           </div>
@@ -207,10 +206,10 @@ export default function Home() {
 
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap icons-row">
-          <div className="icon-card"><Icon d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /><strong>Free shipping</strong><span>On every order, worldwide</span></div>
+          <div className="icon-card"><Icon d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /><strong>Free shipping</strong><span>On every order, from the USA</span></div>
           <div className="icon-card"><Icon d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /><strong>{RETURN_DAYS} day returns</strong><span>Changed your mind? No stress</span></div>
           <div className="icon-card"><Icon d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5z" /><strong>Discreet packaging</strong><span>Plain box, neutral billing name</span></div>
-          <div className="icon-card"><Icon d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19l1-5.8L3.5 9.2l5.9-.9L12 3Z" /><strong>New drops weekly</strong><span>Fresh lingerie every week</span></div>
+          <div className="icon-card"><Icon d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19l1-5.8L3.5 9.2l5.9-.9L12 3Z" /><strong>Restocked daily</strong><span>Live stock from our US warehouse</span></div>
         </div>
       </section>
 

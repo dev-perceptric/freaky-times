@@ -145,10 +145,10 @@ export default function ProductView({ product, chart }: { product: Product; char
         <p className="pdp-blurb">{product.blurb}</p>
         <div className="pdp-ship">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
-          <span><strong>Free shipping.</strong> Arrives in about {product.ae?.delivery ?? product.cj?.delivery ?? '6-17 days'}.</span>
+          <span><strong>Free shipping.</strong> Arrives in about {product.wt ? '3-7 business days' : product.ae?.delivery ?? product.cj?.delivery ?? '6-17 days'}.</span>
         </div>
 
-        {!isBikini && !((product.cj || product.ae) && product.colors.length === 1) && (
+        {!isBikini && !((product.cj || product.ae || product.wt) && product.colors.length === 1) && (
           <fieldset className="opt">
             <legend>{product.colors.some((c) => c.image) ? 'Style' : 'Color'} <span>{color.name}</span></legend>
             <div className="swatch-row">
@@ -196,14 +196,18 @@ export default function ProductView({ product, chart }: { product: Product; char
             {product.printful && <li>{product.printful.blank}</li>}
           </ul>
         </details>
+{!product.wt && (
         <details className="acc" open={product.sizes.some((s) => !/one size/i.test(s)) || undefined}>
           <summary>Size guide</summary>
           <SizeGuide chart={chart} sizes={product.sizes} category={product.category} oversized={oversized} />
         </details>
+        )}
         <details className="acc">
           <summary>Shipping & returns</summary>
           <p>
-            {product.cj
+            {product.wt
+              ? 'Ships from our US warehouse in a plain box with no logos, usually arriving in 3-7 business days.'
+              : product.cj
               ? `Ships from our ${product.cj.from === 'US' ? 'US' : 'overseas'} warehouse${product.cj.delivery ? ` in about ${product.cj.delivery}` : ''}, straight to your door. Pieces in one order can arrive in separate packages.`
               : product.ae
                 ? `Free shipping from our partner warehouse${product.ae.delivery ? `, arriving in about ${product.ae.delivery}` : ''}. Pieces in one order can arrive in separate packages.`
