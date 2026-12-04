@@ -4,6 +4,7 @@ import type { CategoryId, Dept, LineId } from './taxonomy';
 import type { Attrs } from './tags';
 import CJ_PRODUCTS from './cj-products.json';
 import AE_PRODUCTS from './ae-products.json';
+import AE_LIVE from './ae-live.json';
 
 export interface Color {
   name: string;
@@ -119,8 +120,11 @@ const WT_PRODUCTS = loadWt();
 /** Everything we've ever listed, hidden or not. Old AliExpress and CJ items stay here so orders already paid for still go out. */
 export const ALL_PRODUCTS: Product[] = [...WT_PRODUCTS, ...(AE_PRODUCTS as Product[]), ...(CJ_PRODUCTS as Product[])];
 
-/** What the store shows and sells: Williams Trading only. */
-export const PRODUCTS: Product[] = WT_PRODUCTS;
+/** AliExpress items shown in the store: the ids in lib/ae-live.json. Older AliExpress items stay hidden. */
+const LIVE_AE = new Set(AE_LIVE as string[]);
+
+/** What the store shows and sells: Williams Trading plus the live AliExpress items. */
+export const PRODUCTS: Product[] = [...WT_PRODUCTS, ...(AE_PRODUCTS as Product[]).filter((p) => p.ae && LIVE_AE.has(p.ae.productId))];
 
 const BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
 const ANY_BY_SLUG = new Map<string, Product>();

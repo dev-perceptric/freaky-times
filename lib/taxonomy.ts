@@ -20,7 +20,10 @@ export interface LineDef {
 type WtLine = { id: string; label: string; blurb: string; categories: { id: string; label: string }[] };
 const WT_LINES = (WT as { lines: WtLine[] }).lines;
 
-export const LINES: LineDef[] = WT_LINES.map(({ id, label, blurb }) => ({ id, label, blurb }));
+export const LINES: LineDef[] = [
+  ...WT_LINES.map(({ id, label, blurb }) => ({ id, label, blurb })),
+  { id: 'cosplay', label: 'Cosplay & Sleepwear', blurb: 'Cosplay costumes, roleplay sets, robes and sleepwear.' },
+];
 
 export interface CategoryDef {
   id: CategoryId;
@@ -32,7 +35,35 @@ export interface CategoryDef {
 
 const W: Dept[] = ['women'];
 
-export const CATEGORIES: CategoryDef[] = WT_LINES.flatMap((l) => l.categories.map((c) => ({ id: c.id, label: c.label, line: l.id, depts: W })));
+// AliExpress categories (lib/ae-products.json). scripts/cj_catalog.py reads these lines as written, so keep one per line.
+const AE_CATEGORIES: CategoryDef[] = [
+  { id: 'costumes', label: 'Cosplay & Costumes', line: 'cosplay', depts: W },
+  { id: 'bra-sets', label: 'Lingerie Sets', line: 'cosplay', depts: W },
+  { id: 'bodysuits', label: 'Bodysuits', line: 'cosplay', depts: W },
+  { id: 'babydolls', label: 'Babydolls', line: 'cosplay', depts: W },
+  { id: 'corsets', label: 'Corsets', line: 'cosplay', depts: W },
+  { id: 'bras', label: 'Bras & Bralettes', line: 'cosplay', depts: W },
+  { id: 'panties', label: 'Panties & Thongs', line: 'cosplay', depts: W },
+  { id: 'garters', label: 'Garters', line: 'cosplay', depts: W },
+  { id: 'robes', label: 'Robes & Kimonos', line: 'cosplay', depts: W },
+  { id: 'pajamas', label: 'Pajama Sets', line: 'cosplay', depts: W },
+  { id: 'slips', label: 'Slips & Nightgowns', line: 'cosplay', depts: W },
+  { id: 'stockings', label: 'Stockings', line: 'cosplay', depts: W },
+  { id: 'bodystockings', label: 'Bodystockings', line: 'cosplay', depts: W },
+  { id: 'dresses', label: 'Mini Dresses', line: 'cosplay', depts: W },
+  { id: 'sets', label: 'Matching Sets', line: 'cosplay', depts: W },
+  { id: 'bikinis', label: 'Bikinis', line: 'cosplay', depts: W },
+  { id: 'chokers', label: 'Chokers', line: 'cosplay', depts: W },
+  { id: 'body-jewelry', label: 'Body Jewelry', line: 'cosplay', depts: W },
+  { id: 'masks', label: 'Masks', line: 'cosplay', depts: W },
+  { id: 'gloves', label: 'Gloves', line: 'cosplay', depts: W },
+  { id: 'pasties', label: 'Pasties', line: 'cosplay', depts: W },
+];
+
+export const CATEGORIES: CategoryDef[] = [
+  ...WT_LINES.flatMap((l) => l.categories.map((c) => ({ id: c.id, label: c.label, line: l.id, depts: W }))),
+  ...AE_CATEGORIES,
+];
 
 export const getLine = (id: string) => LINES.find((l) => l.id === id);
 export const getCategory = (id: string) => CATEGORIES.find((c) => c.id === id);

@@ -74,7 +74,24 @@ def _request(url, data=None, method='GET', headers=None, timeout=60):
         time.sleep(wait)
 
 
+# Cloudflare API limit: 1,200 calls per 5 minutes for the whole token. Stay a little under it.
+_PACE_LOCK, _PACE_TIMES = threading.Lock(), []
+
+
+def _pace(limit=1150, window=300):
+    while True:
+        with _PACE_LOCK:
+            now = time.time()
+            _PACE_TIMES[:] = [t for t in _PACE_TIMES if now - t < window]
+            if len(_PACE_TIMES) < limit:
+                _PACE_TIMES.append(now)
+                return
+            wait = window - (now - _PACE_TIMES[0]) + 0.05
+        time.sleep(wait)
+
+
 def put(key, body, ctype):
+    _pace()
     _request(API + urllib.parse.quote(key), data=body, method='PUT', timeout=120,
              headers={'Authorization': f'Bearer {TOKEN}', 'Content-Type': ctype, 'Cache-Control': CACHE})
 

@@ -29,7 +29,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_sizes import IMG, make_sizes  # noqa: E402
+from make_sizes import IMG, make_sizes, put  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PICKS = os.path.join(REPO, 'scripts', 'cj_picks.json')
@@ -40,7 +40,7 @@ MARKUP = float(os.environ.get('MARKUP', '2.0'))
 
 # Cloudflare R2 (same bucket and public URL as the Printful photos).
 R2_ACCOUNT = '8954ffc36634674f7163d2a03600e7fb'
-R2_PUBLIC = 'https://img.freakytimes.com'
+R2_PUBLIC = 'https://pub-cf5b5b1875ae4569a8c701274e2ae2bf.r2.dev'  # fallback when sizes fail (not treated as ready-made)
 R2_TOKEN = os.environ.get('CLOUDFLARE_API_TOKEN', 'dummy')
 
 SIZE_RE = re.compile(r'^(XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|ONE ?SIZE|FREE ?SIZE|\d{1,2})$', re.I)
@@ -159,9 +159,7 @@ def upload(src, pid):
     ctype = {'.png': 'image/png', '.webp': 'image/webp'}.get(ext, 'image/jpeg')
     try:
         img = urllib.request.urlopen(urllib.request.Request(src, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read()
-        urllib.request.urlopen(urllib.request.Request(
-            f'https://api.cloudflare.com/client/v4/accounts/{R2_ACCOUNT}/r2/buckets/freaky-times/objects/{urllib.parse.quote(key)}',
-            data=img, method='PUT', headers={'Authorization': f'Bearer {R2_TOKEN}', 'Content-Type': ctype}), timeout=120)
+        put(key, img, ctype)
     except Exception as e:  # noqa: BLE001
         print(f'    photo copy failed, using CJ link: {e}')
         return src
