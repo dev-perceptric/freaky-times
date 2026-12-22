@@ -27,73 +27,91 @@ def svg(w, h, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" fill="{CREAM}"/>{body}</svg>'
 
 
-def robe(x, y, s, sy, main, trim, belt):
-    """A bathrobe on a hanger. x, y is the peg."""
-    return f'''<g transform="translate({x} {y})">
-    <path d="M0 0 v22" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>
-    <g transform="translate(0 20) scale({s} {sy})">
-      <path d="M-62 14 C-100 20 -122 44 -130 84 L-168 292 Q-170 308 -154 311 L-104 318 Q-90 319 -87 305 L-60 170 Z" fill="{main}"/>
-      <path d="M62 14 C100 20 122 44 130 84 L168 292 Q170 308 154 311 L104 318 Q90 319 87 305 L60 170 Z" fill="{main}"/>
-      <path d="M-166 280 L-170 298 Q-170 308 -154 311 L-104 318 Q-90 319 -87 305 L-84 290 Z" fill="{trim}"/>
-      <path d="M166 280 L170 298 Q170 308 154 311 L104 318 Q90 319 87 305 L84 290 Z" fill="{trim}"/>
-      <path d="M-66 12 Q0 -14 66 12 Q98 24 98 70 L88 240 Q92 380 122 520 Q124 534 108 535 L-108 535 Q-124 534 -122 520 Q-92 380 -88 240 L-98 70 Q-98 24 -66 12 Z" fill="{main}"/>
-      <path d="M-34 2 Q0 -10 34 2 L6 150 Z" fill="{CREAM}"/>
-      <path d="M-34 2 L-54 8 L-14 236 L18 236 Z" fill="{trim}"/>
-      <path d="M34 2 L54 8 L18 236 L-14 236 Z" fill="{trim}"/>
-      <path d="M2 262 L10 535" stroke="{trim}" stroke-width="9"/>
-      <rect x="-91" y="230" width="182" height="32" rx="10" fill="{belt}"/>
-      <path d="M-6 250 L-40 372 L-14 378 L10 254 Z M10 250 L34 352 L58 344 L26 246 Z" fill="{belt}"/>
-      <rect x="-18" y="224" width="44" height="44" rx="13" fill="{belt}"/>
-    </g></g>'''
+# Two darker or lighter steps of each brand color, for flat shading
+PLUM_D, PLUM_L, CORAL_D, CORAL_L = '#44206A', '#7C4BA8', '#E5505A', '#FF9189'
+LAV_D, LAV_L, HONEY_D, HONEY_L, BLUSH_D = '#CDBDEA', '#F3EDFB', '#DB9623', '#FFD584', '#F7B9B2'
 
 
 def height_hero():
-    heel = f'<path d="M0 0 C6 -30 22 -52 44 -54 C60 -38 86 -14 124 -10 Q142 -6 140 6 L92 6 C66 4 46 -12 30 -22 C20 -14 16 -4 14 34 L4 34 Z" fill="{CORAL}" transform="translate(0 -6)"/>'
-    shoe = f'<path d="M0 0 L4 -62 Q36 -48 62 -66 Q84 -34 140 -28 Q176 -22 176 0 Z" fill="{PLUM}"/><rect x="-4" y="-4" width="184" height="16" rx="8" fill="{INK}"/><path d="M74 -50 l-14 14 M92 -40 l-13 14" stroke="{LAV}" stroke-width="6" stroke-linecap="round"/>'
+    """A tall lamp and a short lamp on a step stool, so their shades meet. The pull cords make a heart."""
+    def shade(x, y, rot, c, d, l, trim):
+        return f'''<g transform="translate({x} {y}) rotate({rot})">
+        <path d="M-66 -78 L66 -78 L124 82 Q0 104 -124 82 Z" fill="{c}"/>
+        <path d="M-66 -78 L-34 -78 L-60 82 L-124 82 Z" fill="{l}"/>
+        <path d="M30 -78 L66 -78 L124 82 L60 82 Z" fill="{d}"/>
+        <path d="M-124 82 Q0 104 124 82 L119 67 Q0 89 -119 67 Z" fill="{trim}"/>
+        <path d="M-66 -78 L66 -78 L70 -66 L-70 -66 Z" fill="{trim}"/>
+        <rect x="-5" y="-98" width="10" height="22" fill="{HONEY_D}"/><circle cy="-102" r="11" fill="{HONEY}"/></g>'''
+    glow = lambda x, y, r: f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFF1D2" opacity=".75"/><circle cx="{x}" cy="{y}" r="{r * .68}" fill="#FFE3A6" opacity=".7"/>'
     return svg(1600, 900, f'''
-    <ellipse cx="1110" cy="838" rx="430" ry="20" fill="{INK}" opacity=".12"/>
-    <rect x="740" y="92" width="740" height="30" rx="15" fill="{LAV}"/>
-    <circle cx="935" cy="107" r="13" fill="{HONEY}"/><circle cx="1290" cy="107" r="13" fill="{HONEY}"/>
-    {robe(935, 107, 1.1, 1.08, PLUM, LAV, HONEY)}
-    {robe(1290, 107, .92, .84, CORAL, BLUSH, PLUM)}
-    <g transform="translate(905 814)">{shoe}</g><g transform="translate(770 826)">{shoe}</g>
-    <rect x="1170" y="720" width="250" height="28" rx="14" fill="{LAV}"/>
-    <path d="M1196 746 h34 l-10 90 h-34 Z M1360 746 h34 l10 90 h-34 Z" fill="{LAV}"/>
-    <rect x="1200" y="782" width="190" height="16" fill="{LAV}"/>
-    <g transform="translate(1172 692) scale(.82) translate(0 7)">{heel}</g><g transform="translate(1298 692) scale(.82) translate(0 7)">{heel}</g>
-    <path d="M0 26 C-46 -6 -24 -40 0 -18 C24 -40 46 -6 0 26 Z" fill="{HONEY}" transform="translate(1130 205)"/>''')
+    <path d="M760 806 V390 A370 330 0 0 1 1500 390 V806 Z" fill="{LAV_L}"/>
+    {glow(945, 300, 215)}{glow(1300, 300, 215)}
+    <ellipse cx="1130" cy="812" rx="440" ry="44" fill="{BLUSH}"/><ellipse cx="1130" cy="808" rx="396" ry="33" fill="none" stroke="{BLUSH_D}" stroke-width="5" stroke-dasharray="18 14"/>
+    <ellipse cx="930" cy="806" rx="120" ry="13" fill="{INK}" opacity=".14"/><ellipse cx="1318" cy="810" rx="176" ry="14" fill="{INK}" opacity=".14"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="M930 560 L930 798" stroke="{PLUM_D}" stroke-width="15"/>
+      <path d="M930 560 L846 800" stroke="{PLUM}" stroke-width="15"/><path d="M930 560 L1014 800" stroke="{PLUM}" stroke-width="15"/>
+      <path d="M930 570 L936 330" stroke="{PLUM}" stroke-width="17"/><path d="M926 560 L932 390" stroke="{PLUM_L}" stroke-width="5"/>
+    </g>
+    <circle cx="930" cy="562" r="19" fill="{HONEY}"/><circle cx="925" cy="557" r="6" fill="{HONEY_L}"/>
+    {shade(943, 262, 7, PLUM, PLUM_D, PLUM_L, LAV)}
 
-
-def fan(cx, cy, r, a0, a1, n, squash=1.0, bump=26):
-    """Scallop shell outline from a hinge point: n rounded lobes between two angles."""
-    pt = lambda a, q: (cx + q * math.cos(a), cy - q * squash * math.sin(a))
-    step = (a1 - a0) / n
-    d = f'M{cx} {cy} L' + '{:.1f} {:.1f}'.format(*pt(a0, r))
-    for i in range(n):
-        m, e = pt(a0 + step * (i + .5), r + bump * 2), pt(a0 + step * (i + 1), r)
-        d += ' Q{:.1f} {:.1f} {:.1f} {:.1f}'.format(*m, *e)
-    ribs = ''.join('M{:.1f} {:.1f} L{:.1f} {:.1f} '.format(*pt(a0 + step * i, r * .34), *pt(a0 + step * i, r * .95)) for i in range(1, n))
-    return d + ' Z', ribs
+    <path d="M1216 590 L1180 806 M1392 590 L1428 806" stroke="{HONEY_D}" stroke-width="20" stroke-linecap="round"/>
+    <path d="M1240 590 L1216 806 M1368 590 L1392 806" stroke="{HONEY}" stroke-width="20" stroke-linecap="round"/>
+    <rect x="1168" y="700" width="272" height="24" rx="12" fill="{HONEY}"/><rect x="1180" y="718" width="248" height="9" rx="4" fill="{HONEY_D}"/>
+    <rect x="1188" y="576" width="232" height="26" rx="13" fill="{HONEY}"/><rect x="1200" y="595" width="208" height="9" rx="4" fill="{HONEY_D}"/>
+    <rect x="1206" y="579" width="150" height="6" rx="3" fill="{HONEY_L}"/>
+    <rect x="1296" y="340" width="16" height="90" fill="{HONEY_D}"/>
+    <path d="M1284 414 H1324 Q1326 436 1350 456 Q1386 488 1378 526 Q1372 556 1344 566 L1344 577 H1264 L1264 566 Q1236 556 1230 526 Q1222 488 1258 456 Q1282 436 1284 414 Z" fill="{CORAL}"/>
+    <path d="M1324 414 Q1326 436 1350 456 Q1386 488 1378 526 Q1372 556 1344 566 L1344 577 H1310 Q1352 530 1326 478 Q1310 446 1310 414 Z" fill="{CORAL_D}"/>
+    <path d="M1252 488 Q1240 508 1248 530" stroke="{CORAL_L}" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M1236 540 Q1304 558 1372 540" stroke="{BLUSH}" stroke-width="7" fill="none"/>
+    {shade(1300, 262, -7, CORAL, CORAL_D, CORAL_L, BLUSH)}
+    <g fill="none" stroke-width="7" stroke-linecap="round">
+      <path d="M1016 356 C1012 430 1060 500 1122 506 C1070 470 1036 430 1062 402 C1084 380 1114 392 1122 420" stroke="{PLUM}"/>
+      <path d="M1228 356 C1232 430 1184 500 1122 506 C1174 470 1208 430 1182 402 C1160 380 1130 392 1122 420" stroke="{CORAL}"/>
+    </g><circle cx="1122" cy="508" r="12" fill="{HONEY}"/>''')
 
 
 def shell_hero():
-    top, tr = fan(1140, 610, 400, math.radians(14), math.radians(166), 9)
-    inner, ir = fan(1140, 600, 335, math.radians(17), math.radians(163), 9)
-    wave = lambda y, c: f'<path d="M640 {y} q60 -34 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0" fill="none" stroke="{c}" stroke-width="12" stroke-linecap="round"/>'
-    star = 'M' + ' L'.join('{:.1f} {:.1f}'.format((62 if i % 2 == 0 else 27) * math.sin(i * math.pi / 5), -(62 if i % 2 == 0 else 27) * math.cos(i * math.pi / 5)) for i in range(10)) + ' Z'
-    bub = ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{c}" stroke-width="7"/>' for x, y, r, c in
-                  [(735, 300, 26, LAV), (790, 215, 14, BLUSH), (1530, 330, 20, BLUSH), (1490, 180, 30, LAV), (700, 420, 12, BLUSH)])
-    return svg(1600, 900, f'''{bub}
-    <ellipse cx="1140" cy="812" rx="400" ry="20" fill="{INK}" opacity=".12"/>
-    <path d="{top}" fill="{PLUM}"/><path d="{inner}" fill="{LAV}"/>
-    <path d="{ir}" stroke="{CREAM}" stroke-width="9" stroke-linecap="round"/>
-    <path d="M742 598 Q1140 520 1538 598 Q1500 800 1140 806 Q780 800 742 598 Z" fill="{CORAL}"/>
-    <ellipse cx="1140" cy="598" rx="398" ry="52" fill="{BLUSH}"/>
-    <path d="M900 690 L972 776 M1020 704 L1060 792 M1140 708 V796 M1260 704 L1220 792 M1380 690 L1308 776" stroke="{BLUSH}" stroke-width="9" stroke-linecap="round"/>
-    <ellipse cx="1140" cy="612" rx="104" ry="18" fill="{INK}" opacity=".12"/>
-    <circle cx="1140" cy="520" r="92" fill="{HONEY}"/><circle cx="1106" cy="486" r="20" fill="{CREAM}"/>
-    <path d="{star}" fill="{HONEY}" stroke="{HONEY}" stroke-width="22" stroke-linejoin="round" transform="translate(690 770) rotate(-14)"/>
-    ''')
+    """An open scallop shell seen from the front, with a pearl in the lower half."""
+    cx, hy = 1130, 560
+
+    def half(up, r, sq, base, dark, light, n=11, spread=164, bump=1.07):
+        """One half of the shell: n ribs from the hinge, each with a lit side and a shaded side."""
+        a0, st = math.radians(90 - spread / 2), math.radians(spread) / n
+        rad = lambda a: r * (.86 + .14 * math.sin(a))
+        pt = lambda a, k: '{:.1f} {:.1f}'.format(cx + rad(a) * k * math.cos(a), hy - up * rad(a) * k * sq * math.sin(a))
+        o = ''
+        for i in range(n):
+            a, m, b = a0 + st * i, a0 + st * (i + .5), a0 + st * (i + 1)
+            c1, c2 = a + st * .12, b - st * .12
+            o += f'<path d="M{cx} {hy} L{pt(a, .97)} C{pt(c1, bump)} {pt(c2, bump)} {pt(b, .97)} Z" fill="{base}" stroke="{base}" stroke-width="1.5"/>'
+            q = a + st * .27
+            o += f'<path d="M{cx} {hy} L{pt(a, .97)} Q{pt(a + st * .06, 1.02)} {pt(q, 1.035)} Z" fill="{dark}"/>'
+            o += f'<path d="M{pt(b - st * .34, .52)} L{pt(b - st * .34, .93)}" stroke="{light}" stroke-width="7" stroke-linecap="round"/>'
+        return o
+    bubble = lambda x, y, r, c: f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}" opacity=".55"/><path d="M{x - r * .55} {y - r * .1} A{r * .56} {r * .56} 0 0 1 {x - r * .05} {y - r * .56}" stroke="{CREAM}" stroke-width="{max(3, r * .17)}" fill="none" stroke-linecap="round"/>'
+    weed = lambda x, y, s, c, f=1: f'<g transform="translate({x} {y}) scale({s * f} {s})" stroke="{c}" fill="none" stroke-linecap="round"><path d="M0 0 C-6 -60 14 -110 0 -190" stroke-width="20"/><path d="M0 -50 C-30 -66 -48 -90 -50 -130 M5 -84 C34 -96 52 -120 54 -160 M4 -128 C-14 -142 -24 -160 -24 -186" stroke-width="16"/></g>'
+    star = 'M' + ' L'.join('{:.1f} {:.1f}'.format((50 if i % 2 == 0 else 23) * math.sin(i * math.pi / 5), -(50 if i % 2 == 0 else 23) * math.cos(i * math.pi / 5)) for i in range(10)) + ' Z'
+    dots = ''.join(f'<circle cx="{q * math.sin(k * math.pi * .4):.1f}" cy="{-q * math.cos(k * math.pi * .4):.1f}" r="4.5" fill="{HONEY_L}"/>' for k in range(5) for q in (16, 34))
+    return svg(1600, 900, f'''
+    <circle cx="{cx}" cy="455" r="395" fill="{LAV_L}"/>
+    {weed(745, 800, 1.15, BLUSH_D)}{weed(806, 806, .8, BLUSH)}{weed(1520, 800, 1.2, LAV_D, -1)}{weed(1462, 806, .8, LAV, -1)}
+    <path d="M640 806 Q760 770 900 786 Q1130 760 1370 786 Q1500 770 1600 800 V850 Q1130 880 640 850 Q610 826 640 806 Z" fill="{BLUSH}"/>
+    <ellipse cx="{cx}" cy="806" rx="330" ry="22" fill="{INK}" opacity=".13"/>
+    {half(1, 408, 1, PLUM, PLUM_D, PLUM)}
+    {half(1, 352, 1, LAV, LAV_D, CREAM, spread=165)}
+    <g transform="translate(0 34)">{half(-1, 408, .54, CORAL_D, '#C93F4C', CORAL_D)}</g>
+    {half(-1, 408, .54, CORAL, CORAL_D, CORAL)}
+    {half(-1, 350, .5, BLUSH, BLUSH_D, CREAM)}
+    <path d="M1066 556 Q1130 532 1194 556 Q1206 574 1184 582 Q1130 594 1076 582 Q1054 574 1066 556 Z" fill="{PLUM_D}"/>
+    <ellipse cx="{cx + 8}" cy="676" rx="88" ry="17" fill="{INK}" opacity=".16"/>
+    <circle cx="{cx}" cy="592" r="88" fill="{HONEY}"/>
+    <path d="M{cx + 44} 516 A88 88 0 1 1 {cx - 80} 629 A96 96 0 0 0 {cx + 44} 516 Z" fill="{HONEY_D}"/>
+    <ellipse cx="{cx - 32}" cy="556" rx="25" ry="17" fill="#FFF3D6" transform="rotate(-38 {cx - 32} 556)"/><circle cx="{cx - 57}" cy="587" r="6" fill="#FFF3D6"/>
+    <g transform="translate(870 812) rotate(-16)"><path d="{star}" fill="{HONEY}" stroke="{HONEY}" stroke-width="20" stroke-linejoin="round"/>{dots}</g>
+    {bubble(730, 330, 30, LAV_D)}{bubble(782, 252, 15, BLUSH_D)}{bubble(690, 440, 13, LAV_D)}{bubble(1524, 380, 22, BLUSH_D)}{bubble(1490, 290, 13, LAV_D)}{bubble(1548, 236, 32, LAV_D)}''')
 
 
 CSS = f'''{FONT}*{{margin:0;box-sizing:border-box}}body{{background:{CREAM};color:{INK};font-family:Inter,sans-serif;width:1200px}}
