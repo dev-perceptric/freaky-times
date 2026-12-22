@@ -8,9 +8,11 @@
 Writes WebP files to public/blog/images. Then run scripts/blog_build.py so the articles pick them up.
 Text and numbers come from the articles, so change them here when an article changes.
 """
-import base64, io, math, os, sys
+import base64, io, math, os, re, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
+
+from covers import COVERS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'public', 'blog', 'images')
@@ -144,10 +146,56 @@ def gap():
     <p class="s">Source: Frederick et al., 2018, Archives of Sexual Behavior.<br>Rounded figures.</p></div>'''
 
 
+def pillows():
+    # From "Pillows and wedges" in best-sex-positions-for-plus-size-couples.md
+    bed = f'<rect x="20" y="150" width="400" height="66" rx="22" fill="{LAV}"/><rect x="20" y="196" width="400" height="34" rx="14" fill="{PLUM}"/><path d="M50 228 v24 M390 228 v24" stroke="{HONEY}" stroke-width="16" stroke-linecap="round"/>'
+    pil = lambda x, y, w, h, c, d, a=0: f'<g transform="translate({x} {y}) rotate({a})"><rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" rx="{h * .46}" fill="{c}"/><path d="M{-w / 2 + h * .4} {h / 2 - 5} H{w / 2 - h * .4}" stroke="{d}" stroke-width="7" stroke-linecap="round"/></g>'
+    head = pil(72, 134, 86, 38, BLUSH, BLUSH_D)
+    items = [('Under your hips', 'A firm wedge lifts them, so the angle changes and stays put.', head + f'<path d="M172 152 L306 152 Q312 152 310 145 L292 92 Q288 84 280 87 L170 142 Q164 152 172 152 Z" fill="{CORAL}"/><path d="M280 87 Q288 84 292 92 L310 145 Q312 152 306 152 H288 Z" fill="{CORAL_D}"/>'),
+             ('Under your chest', 'A pillow here holds you up, so your arms can rest.', pil(150, 130, 170, 46, CORAL, CORAL_D) + pil(154, 90, 150, 42, CORAL_L, CORAL)),
+             ('Under your knees', 'Soft padding helps a lot when your knees get sore.', head + pil(250, 134, 84, 38, CORAL, CORAL_D) + pil(346, 134, 84, 38, CORAL, CORAL_D))]
+    rows = ''.join(f'<li><svg width="440" height="264" viewBox="0 0 440 264">{bed}{a}</svg><div><b>{t}</b><p>{p}</p></div></li>' for t, p, a in items)
+    return 1200, 1260, f'''<style>{CSS}ul{{list-style:none;padding:0;margin-top:44px;display:grid;gap:26px}}li{{display:flex;gap:44px;align-items:center;background:#fff9f3;border:4px solid {LAV};border-radius:32px;padding:18px 40px 18px 28px}}
+    svg{{flex:none}}b{{font-size:42px}}p{{font-size:32px;line-height:1.35;margin-top:10px}}</style><div class="page"><h1>Where the pillows go</h1><ul>{rows}</ul></div>'''
+
+
+def effort():
+    # Dots are read from the score cards in best-sex-positions-for-women.md. Not in main() yet: several ranks there
+    # don't match their dots (#50 has 15, #4 has 13), and the chart would show it. Add it once those are fixed.
+    text = open(os.path.join(ROOT, 'content', 'blog', 'best-sex-positions-for-women.md'), encoding='utf-8').read()
+    pos = []
+    for m in re.finditer(r'^## (\d+)\. ([^\n]+)\n(.*?)(?=^## |\Z)', text, re.S | re.M):
+        d = [x.count('●') for x in re.search(r'\*\*Clit:\*\*.*', m[3])[0].split('·')]
+        pos.append((int(m[1]), sum(d[:4]), d[4]))
+    assert len(pos) == 50, len(pos)
+    lo, hi = min(p[1] for p in pos), max(p[1] for p in pos)
+    X = lambda e: 150 + (e - .5) * 204
+    Y = lambda s: 350 + (hi - s) * 780 / (hi - lo)
+    o = ''.join(f'<rect x="{X(e) - 98}" y="300" width="196" height="880" rx="24" fill="{LAV_L if e % 2 else CREAM}"/><text x="{X(e)}" y="1226" class="t">{e}</text>' for e in range(1, 6))
+    o += ''.join(f'<path d="M150 {Y(s):.0f} H1170" stroke="{LAV_D}" stroke-width="2"/><text x="126" y="{Y(s) + 10:.0f}" class="t" text-anchor="end" style="text-anchor:end">{s}</text>' for s in range(lo, hi + 1) if s % 2 == 0)
+    cells = {}
+    for n, s, e in pos:
+        cells.setdefault((s, e), []).append(n)
+    for (s, e), ns in cells.items():
+        gap = min(47, 180 / len(ns))
+        for i, n in enumerate(ns):
+            x = X(e) + (i - (len(ns) - 1) / 2) * gap
+            top = n <= 10
+            o += f'<circle cx="{x:.1f}" cy="{Y(s):.1f}" r="22" fill="{PLUM if top else LAV_D}" stroke="{CREAM}" stroke-width="3"/><text x="{x:.1f}" y="{Y(s) + 8:.1f}" class="n" fill="{CREAM if top else INK}">{n}</text>'
+    crowd = max(len(v) for v in cells.values())
+    print('most positions in one spot:', crowd)
+    return 1200, 1350, f'''<style>{CSS}h1{{font-size:68px}}.t{{font:600 28px Inter;fill:{INK};text-anchor:middle}}.n{{font:800 23px Inter;text-anchor:middle}}.a{{font:700 30px Inter;fill:{INK}}}</style>
+    <svg width="1200" height="1350"><text x="60" y="108" style="font:800 68px Fraunces,serif" fill="{INK}">Pleasure vs. effort</text>
+    <text x="60" y="164" style="font:400 31px Inter" fill="{INK}">Each number is a position’s rank on our list of 50.</text>
+    <circle cx="76" cy="216" r="16" fill="{PLUM}"/><text x="104" y="226" class="t" style="text-anchor:start">Our top 10</text><circle cx="316" cy="216" r="16" fill="{LAV_D}"/><text x="344" y="226" class="t" style="text-anchor:start">Everything else</text>
+    <text x="60" y="284" class="a">↑ Pleasure dots (out of 20)</text>{o}<text x="660" y="1290" class="a" text-anchor="middle">Effort dots: more dots means more work →</text></svg>'''
+
+
 def main():
     jobs = {'hero-best-sex-positions-for-a-big-height-difference': (1600, 900, height_hero()),
             'hero-best-sex-positions-for-clit-stimulation': (1600, 900, shell_hero()),
-            'first-time-checklist': checklist(), 'orgasm-gap-stats': gap()}
+            **{'hero-' + k: (1600, 900, svg(1600, 900, f())) for k, f in COVERS.items()},
+            'first-time-checklist': checklist(), 'orgasm-gap-stats': gap(), 'pillow-placement': pillows()}
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
         for name, (w, h, markup) in jobs.items():

@@ -38,3 +38,6 @@ If it fails, regenerate. If a row still fails after ~8 tries, skip it and list i
 5. `npm run build` must pass.
 6. Commit only the new images plus `lib/blog-posts.json`, push to `main`. GitHub builds the image and the OVH server deploys it within ~5 minutes.
 7. Report which rows were published and which were skipped.
+
+## Covers and info graphics (no AI, no people)
+All 12 article covers, the first-time checklist, the orgasm gap chart and the pillow guide are drawn in code. Run `python3 ops/image-kit/graphics/render.py` (setup notes are at the top of the file), then `python3 scripts/blog_build.py`. Object shapes in `graphics/fluent/` come from Microsoft's Fluent Emoji (MIT, license included).
